@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+
+
+		<template id="event_roster_template">
+			<t t-call="web.html_container">
+				<t t-foreach="docs" t-as="o">
+					<t t-call="web.external_layout">
+						<div class="row">
+							<div class="text-center">
+								<strong style="text-decoration: underline;">SPEED
+									BOAT</strong>
+							</div>
+							<div class="text-center">
+								<strong>AOWD group</strong>
+							</div>
+
+						</div>
+
+
+						<div class="row" style="margin-top:60px;">
+							<div class="col-6 ">
+								<p
+									style="border: 1px solid black;margin-right:20px;width:400px;height:100px;font-weight:bold;padding:10px">
+									Date:<br /><span t-esc="o.date_begin.date()" />
+								</p>
+							</div>
+							<div class="col-6 ">
+								<p
+									style="border: 1px solid black;margin-right:20px;width:400px;height:100px;font-weight:bold;padding:10px">
+									BRIEFING TIME IN DIVING CENTER:<br />
+									<span t-field="o.date_begin" t-options='{"widget": "datetime"}'/>
+
+								</p>
+							</div>
+
+						</div>
+
+
+						<div class="row" style="margin-top:60px;">
+							<div class="col-6">
+								<p
+									style="border: 1px solid black;margin-right:20px;width:400px;height:100px;font-weight:bold;padding:10px">
+									DIVE SITE:<br /><span
+										t-esc="o.event_type_id.name" />
+								</p>
+							</div>
+							<div class="col-6">
+								<p
+									style="border: 1px solid black;margin-right:20px;width:400px;height:100px;font-weight:bold;padding:10px">
+									CAPTAIN:<br /><br /> DIVE GUIDE: </p>
+							</div>
+
+						</div>
+
+
+						<table style="border:1px solid black;"
+							class="table">
+							<thead>
+								<tr style="font-weight:bold">
+									<th style="border:1px solid black;">Box Nr</th>
+									<th style="border:1px solid black;">Name</th>
+									<th style="border:1px solid black;">Certification
+										Brevet</th>
+									<th style="border:1px solid black;">Hotel</th>
+									<th style="border:1px solid black;">Room Nr.
+
+									</th>
+									<th style="border:1px solid black;">Nitrox
+
+									</th>
+									<th style="border:1px solid black;">INT,
+										Extra
+
+									</th>
+									<th style="border:1px solid black;">Time
+
+									</th>
+									<th style="border:1px solid black;">Depth
+
+									</th>
+									<th style="border:1px solid black;">Air Out
+
+									</th>
+									<th style="border:1px solid black;">
+										Signature
+
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								<t t-foreach="o.registration_ids" t-as="att">
+									<tr>
+										<td style="border:1px solid black;">
+											<span
+												t-esc="att.partner_id.box_no_id.name" />
+										</td>
+										<td style="border:1px solid black;">
+											<span t-esc="att.partner_id.name" />
+										</td>
+										<td style="border:1px solid black;">
+											<span
+												t-esc="att.partner_id.certification" />
+										</td>
+										<td style="border:1px solid black;">
+											<span t-esc="att.partner_id.hotel" />
+										</td>
+										<td style="border:1px solid black;">
+											<span t-esc="att.partner_id.room_no" />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+										<td style="border:1px solid black;">
+											<span />
+										</td>
+									</tr>
+								</t>
+							</tbody>
+						</table>
+
+						<div class="row">
+							<div class="col-12" style="margin-left:20px; font-weight:bold">
+								<p>Notice:</p>
+								<p>* Minimum 3 persons</p>
+								<p>** Sign in until 5:00 pm; if you want
+									cancelation, please sign out until 5:00 pm
+									day before, otherwise you will get charged.</p>
+								<p>*** All dive sites depending on weather condition, dive site can be changed because of wind.</p>
+
+							</div>
+						</div>
+						<div class="row" style="font-weight:bold">
+							<div class="col-5 offset-2">
+								<p>OXYGEN CHECK: --------------- BAR</p>
+							</div>
+							<div class="col-5">
+								<p>MFA BOX CHECK: ---------------</p>
+							</div>
+						</div>
+
+
+					</t>
+				</t>
+			</t>
+
+		</template>
+
+
+		<record id="event_coaster" model="ir.actions.report">
+			<field name="name">Dive Roster</field>
+			<field name="model">event.event</field>
+			<field name="report_type">qweb-pdf</field>
+			<field name="report_name">dive_center_checkin.event_roster_template</field>
+			<field name="report_file">dive_center_checkin.event_roster_template</field>
+			<field name="print_report_name">(object.name)</field>
+			<field name="binding_model_id" ref="event.model_event_event" />
+			<field name="binding_type">report</field>
+		</record>
+
+	</data>
+</odoo>

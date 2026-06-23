@@ -1,0 +1,114 @@
+<odoo>
+
+    <template id="report_event_hotel_booking">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="event">
+                <t t-set="lang" t-value="'en_US'"/>
+                <t t-call="custom_events.report_event_hotel_booking_document"
+                   t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+
+
+    <template id="report_event_hotel_booking_document">
+        <t t-call="web.external_layout">
+
+            <div class="page" t-attf-style="#{'direction:rtl' if 'ar' in lang else ''}">
+
+                <h5 style="text-align:center;font-weight:bold;">
+                    Hotel &amp; Transfer Report
+                </h5>
+
+                <br/>
+
+                <table class="table table-sm table-bordered"
+                       style="font-size:10px;text-align:center;">
+                    <thead style="background:#2f75b5;color:white;">
+                        <tr>
+                            <th>COMPANY</th>
+                            <th>ADL</th>
+                            <th>CH</th>
+                            <th>INF</th>
+                            <th>HOTEL</th>
+                            <th>ROOM</th>
+                            <th>PICK UP</th>
+                            <th>ACT</th>
+                            <th>SIZE</th>
+                            <th>NAT</th>
+                            <th>GUIDE</th>
+                            <th>TRANSFER</th>
+                            <th>BOAT</th>
+                            <th>EGP</th>
+                            <th>$</th>
+                            <th>€</th>
+
+
+                            <th>REMARKS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <t t-foreach="event.registration_ids" t-as="o">
+                            <tr>
+                                <td>
+                                    <span t-field="o.company_id.name"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.adult"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.child"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.infant"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.hotel_id.name"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.room_number"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.pickup_time"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.type"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.size"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.nationality_id.name"/>
+                                </td>
+
+                                <td>
+                                    <t t-foreach="o.guide_ids" t-as="g">
+                                        <span t-esc="g.name"/>
+                                        <br/>
+                                    </t>
+                                </td>
+
+                                <td>
+                                    <span t-field="o.transfer"/>
+                                </td>
+                                <td>
+                                    <span t-field="o.vehicle_id.name"/>
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>
+                                    <span t-field="o.remarks"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+
+</odoo>

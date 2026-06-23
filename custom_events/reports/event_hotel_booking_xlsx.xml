@@ -1,0 +1,31 @@
+<odoo>
+    <record id="action_event_hotel_booking_xlsx" model="ir.actions.report">
+        <field name="name">Event Report Excel</field>
+        <field name="model">event.event</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">custom_events.event_hotel_booking_xlsx</field>
+
+        <field name="print_report_name">
+            'Event - %s' % (object.name)
+        </field>
+
+        <field name="binding_model_id" ref="event.model_event_event"/>
+        <field name="binding_type">report</field>
+    </record>
+
+
+    <record id="action_event_registration_hotel_booking_xlsx" model="ir.actions.report">
+        <field name="name">Event Report (Excel)</field>
+        <field name="model">event.registration</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">custom_events.event_hotel_booking_registration_xlsx</field>
+        <field name="report_file">event_hotel_booking.xlsx</field>
+         <field name="print_report_name">
+                'Event - %s' % (object.event_id.name)
+        </field>
+        <field name="binding_model_id" ref="event.model_event_registration"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>
+

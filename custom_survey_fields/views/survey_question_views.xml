@@ -1,0 +1,78 @@
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo>-->
+<!--    <data>-->
+<!--        <record id="survey_question_form_inherit_nationality" model="ir.ui.view">-->
+<!--            <field name="name">survey.question.form.inherit.nationality</field>-->
+<!--            <field name="model">survey.question</field>-->
+<!--            <field name="inherit_id" ref="survey.survey_question_form"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                 <xpath expr="//field[@name='suggested_answer_ids']" position="before">-->
+<!--            <label for="nationality_id" string="Select Nationality" invisible="question_type != 'nationality'"/>-->
+<!--<field name="nationality_id" widget="selection" string="Nationality" invisible="question_type != 'nationality'">-->
+<!--    <selection>-->
+<!--        <option value="US">United States</option>-->
+<!--        <option value="CA">Canada</option>-->
+<!--        <option value="GB">United Kingdom</option>-->
+<!--        &lt;!&ndash; إضافة المزيد من الدول حسب الحاجة &ndash;&gt;-->
+<!--    </selection>-->
+<!--</field>-->
+<!--        </xpath>-->
+
+
+<!--            </field>-->
+<!--        </record>-->
+<!--        &lt;!&ndash;          <record id="survey_user_input_line_form_inherit_nationality" model="ir.ui.view">&ndash;&gt;-->
+<!--        &lt;!&ndash;            <field name="name">survey.user_input.line.form.inherit.nationality</field>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <field name="model">survey.user_input.line</field>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <field name="inherit_id" ref="survey.survey_user_input_line_view_form"/>&ndash;&gt;-->
+<!--        &lt;!&ndash;            <field name="arch" type="xml">&ndash;&gt;-->
+<!--        &lt;!&ndash;                <field name="value_char_box" position="after">&ndash;&gt;-->
+<!--        &lt;!&ndash;                    <field name="value_nationality"&ndash;&gt;-->
+<!--        &lt;!&ndash;                           invisible="answer_type != 'nationality'"&ndash;&gt;-->
+<!--        &lt;!&ndash;                           readonly="answer_type != 'nationality'"/>&ndash;&gt;-->
+<!--        &lt;!&ndash;                </field>&ndash;&gt;-->
+<!--        &lt;!&ndash;            </field>&ndash;&gt;-->
+<!--        &lt;!&ndash;        </record>&ndash;&gt;-->
+<!--    </data>-->
+<!--</odoo>-->
+<!-- views/survey_question_views.xml -->
+
+<odoo>
+   <record id="survey_question_form_dropdown" model="ir.ui.view">
+        <field name="name">survey.question.form.dropdown</field>
+        <field name="model">survey.question</field>
+        <field name="inherit_id" ref="survey.survey_question_form"/>
+        <field name="arch" type="xml">
+<!--             <xpath expr="//notebook" position="before">-->
+<!--                <group invisible="[(‘question_type’, ‘!=, ‘dropdown’)]">-->
+
+<!--                    <field name="nationality_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Choose Nationality"/>-->
+<!--                </group>-->
+<!--            </xpath>-->
+            <xpath expr="//div[contains(@class, 'o_preview_questions')]" position="inside">
+                <div invisible="question_type != 'dropdown'">
+                    <span>What is your nationality?</span>
+                    <div class="o_preview_questions_choice mb-2">
+                        <i class="fa fa-globe fa-lg me-2"/>
+                        <span>Select your nationality</span>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[contains(@class, 'o_preview_questions')]" position="inside">
+    <div invisible="question_type != 'phone'">
+        <span>Enter your phone number:</span>
+        <div class="o_preview_questions_choice mb-2">
+            <i class="fa fa-phone fa-lg me-2"/>
+            <span>Phone Number</span>
+        </div>
+    </div>
+</xpath>
+
+
+            <field name="suggested_answer_ids" position="attributes">
+                <attribute name="invisible">question_type not in ['simple_choice', 'multiple_choice', 'dropdown']</attribute>
+            </field>
+
+        </field>
+    </record>
+</odoo>

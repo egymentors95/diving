@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="survey_question_dropdown" inherit_id="survey.question_container">
+
+
+        <xpath expr="//t[@t-if=&quot;question.question_type == 'simple_choice'&quot;]" position="after">
+
+            <!-- Dropdown Question Type -->
+            <t t-if="question.question_type == 'dropdown'">
+                <div class="js_question js_simple_choice">
+                    <select t-attf-name="{{question.survey_id.id}}_{{question.id}}"
+                            class="form-select"
+                            t-att-required="question.constr_mandatory">
+
+                        <option value="">-- select --</option>
+
+                        <t t-foreach="question.suggested_answer_ids" t-as="suggested_answer">
+                            <option t-att-value="suggested_answer.id"
+                                    t-att-selected="suggested_answer in answer_lines.suggested_answer_id">
+                                <t t-esc="suggested_answer.value"/>
+                            </option>
+                        </t>
+
+                    </select>
+                </div>
+            </t>
+
+        </xpath>
+
+    </template>
+
+    <!-- Phone Question Type with Validation -->
+    <template id="survey_question_phone" inherit_id="survey.question_container">
+
+        <xpath expr="//t[@t-if=&quot;question.question_type == 'char_box'&quot;]" position="after">
+
+            <t t-if="question.question_type == 'phone'">
+                <div class="js_question js_phone_question">
+                    <div class="row g-2">
+                        <!-- Country Code -->
+                        <div class="col-4">
+                            <select class="form-select phone-country-code"
+                                    t-attf-id="country_code_{{question.id}}"
+                                    t-att-required="question.constr_mandatory">
+                                <option value="">كود الدولة</option>
+                                <option value="+1" data-length="10">+1 United States / Canada (10 digits)</option>
+                                <option value="+7" data-length="10">+7 Russia / Kazakhstan (10 digits)</option>
+                                <option value="+20" data-length="10">+20 Egypt (10 digits)</option>
+                                <option value="+27" data-length="9">+27 South Africa (9 digits)</option>
+                                <option value="+30" data-length="10">+30 Greece (10 digits)</option>
+                                <option value="+31" data-length="9">+31 Netherlands (9 digits)</option>
+                                <option value="+32" data-length="9">+32 Belgium (9 digits)</option>
+                                <option value="+33" data-length="9">+33 France (9 digits)</option>
+                                <option value="+34" data-length="9">+34 Spain (9 digits)</option>
+                                <option value="+36" data-length="9">+36 Hungary (9 digits)</option>
+                                <option value="+39" data-length="10">+39 Italy (10 digits)</option>
+                                <option value="+40" data-length="9">+40 Romania (9 digits)</option>
+                                <option value="+41" data-length="9">+41 Switzerland (9 digits)</option>
+                                <option value="+43" data-length="10">+43 Austria (10 digits)</option>
+                                <option value="+44" data-length="10">+44 United Kingdom (10 digits)</option>
+                                <option value="+45" data-length="8">+45 Denmark (8 digits)</option>
+                                <option value="+46" data-length="9">+46 Sweden (9 digits)</option>
+                                <option value="+47" data-length="8">+47 Norway (8 digits)</option>
+                                <option value="+48" data-length="9">+48 Poland (9 digits)</option>
+                                <option value="+49" data-length="11">+49 Germany (11 digits)</option>
+                                <option value="+51" data-length="9">+51 Peru (9 digits)</option>
+                                <option value="+52" data-length="10">+52 Mexico (10 digits)</option>
+                                <option value="+53" data-length="8">+53 Cuba (8 digits)</option>
+                                <option value="+54" data-length="10">+54 Argentina (10 digits)</option>
+                                <option value="+55" data-length="11">+55 Brazil (11 digits)</option>
+                                <option value="+56" data-length="9">+56 Chile (9 digits)</option>
+                                <option value="+57" data-length="10">+57 Colombia (10 digits)</option>
+                                <option value="+58" data-length="10">+58 Venezuela (10 digits)</option>
+                                <option value="+60" data-length="9">+60 Malaysia (9 digits)</option>
+                                <option value="+61" data-length="9">+61 Australia (9 digits)</option>
+                                <option value="+62" data-length="11">+62 Indonesia (11 digits)</option>
+                                <option value="+63" data-length="10">+63 Philippines (10 digits)</option>
+                                <option value="+64" data-length="9">+64 New Zealand (9 digits)</option>
+                                <option value="+65" data-length="8">+65 Singapore (8 digits)</option>
+                                <option value="+66" data-length="9">+66 Thailand (9 digits)</option>
+                                <option value="+81" data-length="10">+81 Japan (10 digits)</option>
+                                <option value="+82" data-length="10">+82 South Korea (10 digits)</option>
+                                <option value="+84" data-length="10">+84 Vietnam (10 digits)</option>
+                                <option value="+86" data-length="11">+86 China (11 digits)</option>
+                                <option value="+90" data-length="10">+90 Turkey (10 digits)</option>
+                                <option value="+91" data-length="10">+91 India (10 digits)</option>
+                                <option value="+92" data-length="10">+92 Pakistan (10 digits)</option>
+                                <option value="+93" data-length="9">+93 Afghanistan (9 digits)</option>
+                                <option value="+94" data-length="9">+94 Sri Lanka (9 digits)</option>
+                                <option value="+95" data-length="10">+95 Myanmar (10 digits)</option>
+                                <option value="+98" data-length="10">+98 Iran (10 digits)</option>
+                                <option value="+212" data-length="9">+212 Morocco (9 digits)</option>
+                                <option value="+213" data-length="9">+213 Algeria (9 digits)</option>
+                                <option value="+216" data-length="8">+216 Tunisia (8 digits)</option>
+                                <option value="+218" data-length="9">+218 Libya (9 digits)</option>
+                                <option value="+220" data-length="7">+220 Gambia (7 digits)</option>
+                                <option value="+221" data-length="9">+221 Senegal (9 digits)</option>
+                                <option value="+222" data-length="8">+222 Mauritania (8 digits)</option>
+                                <option value="+223" data-length="8">+223 Mali (8 digits)</option>
+                                <option value="+224" data-length="9">+224 Guinea (9 digits)</option>
+                                <option value="+225" data-length="8">+225 Cote d'Ivoire (8 digits)</option>
+                                <option value="+226" data-length="8">+226 Burkina Faso (8 digits)</option>
+                                <option value="+227" data-length="8">+227 Niger (8 digits)</option>
+                                <option value="+228" data-length="8">+228 Togo (8 digits)</option>
+                                <option value="+229" data-length="8">+229 Benin (8 digits)</option>
+                                <option value="+230" data-length="8">+230 Mauritius (8 digits)</option>
+                                <option value="+231" data-length="8">+231 Liberia (8 digits)</option>
+                                <option value="+232" data-length="8">+232 Sierra Leone (8 digits)</option>
+                                <option value="+233" data-length="9">+233 Ghana (9 digits)</option>
+                                <option value="+234" data-length="10">+234 Nigeria (10 digits)</option>
+                                <option value="+235" data-length="8">+235 Chad (8 digits)</option>
+                                <option value="+236" data-length="8">+236 Central African Republic (8 digits)</option>
+                                <option value="+237" data-length="9">+237 Cameroon (9 digits)</option>
+                                <option value="+238" data-length="7">+238 Cape Verde (7 digits)</option>
+                                <option value="+239" data-length="7">+239 Sao Tome and Principe (7 digits)</option>
+                                <option value="+240" data-length="9">+240 Equatorial Guinea (9 digits)</option>
+                                <option value="+241" data-length="8">+241 Gabon (8 digits)</option>
+                                <option value="+242" data-length="9">+242 Republic of the Congo (9 digits)</option>
+                                <option value="+243" data-length="9">+243 DR Congo (9 digits)</option>
+                                <option value="+244" data-length="9">+244 Angola (9 digits)</option>
+                                <option value="+245" data-length="7">+245 Guinea-Bissau (7 digits)</option>
+                                <option value="+248" data-length="7">+248 Seychelles (7 digits)</option>
+                                <option value="+249" data-length="9">+249 Sudan (9 digits)</option>
+                                <option value="+250" data-length="9">+250 Rwanda (9 digits)</option>
+                                <option value="+251" data-length="9">+251 Ethiopia (9 digits)</option>
+                                <option value="+252" data-length="9">+252 Somalia (9 digits)</option>
+                                <option value="+253" data-length="8">+253 Djibouti (8 digits)</option>
+                                <option value="+254" data-length="9">+254 Kenya (9 digits)</option>
+                                <option value="+255" data-length="9">+255 Tanzania (9 digits)</option>
+                                <option value="+256" data-length="9">+256 Uganda (9 digits)</option>
+                                <option value="+257" data-length="8">+257 Burundi (8 digits)</option>
+                                <option value="+258" data-length="9">+258 Mozambique (9 digits)</option>
+                                <option value="+260" data-length="9">+260 Zambia (9 digits)</option>
+                                <option value="+261" data-length="9">+261 Madagascar (9 digits)</option>
+                                <option value="+262" data-length="9">+262 Reunion / Mayotte (9 digits)</option>
+                                <option value="+263" data-length="9">+263 Zimbabwe (9 digits)</option>
+                                <option value="+264" data-length="9">+264 Namibia (9 digits)</option>
+                                <option value="+265" data-length="8">+265 Malawi (8 digits)</option>
+                                <option value="+266" data-length="8">+266 Lesotho (8 digits)</option>
+                                <option value="+267" data-length="8">+267 Botswana (8 digits)</option>
+                                <option value="+268" data-length="8">+268 Eswatini (8 digits)</option>
+                                <option value="+269" data-length="7">+269 Comoros (7 digits)</option>
+                                <option value="+290" data-length="4">+290 Saint Helena (4 digits)</option>
+                                <option value="+291" data-length="7">+291 Eritrea (7 digits)</option>
+                                <option value="+297" data-length="7">+297 Aruba (7 digits)</option>
+                                <option value="+298" data-length="6">+298 Faroe Islands (6 digits)</option>
+                                <option value="+299" data-length="6">+299 Greenland (6 digits)</option>
+                                <option value="+350" data-length="8">+350 Gibraltar (8 digits)</option>
+                                <option value="+351" data-length="9">+351 Portugal (9 digits)</option>
+                                <option value="+352" data-length="9">+352 Luxembourg (9 digits)</option>
+                                <option value="+353" data-length="9">+353 Ireland (9 digits)</option>
+                                <option value="+354" data-length="7">+354 Iceland (7 digits)</option>
+                                <option value="+355" data-length="9">+355 Albania (9 digits)</option>
+                                <option value="+356" data-length="8">+356 Malta (8 digits)</option>
+                                <option value="+357" data-length="8">+357 Cyprus (8 digits)</option>
+                                <option value="+358" data-length="10">+358 Finland (10 digits)</option>
+                                <option value="+359" data-length="9">+359 Bulgaria (9 digits)</option>
+                                <option value="+370" data-length="8">+370 Lithuania (8 digits)</option>
+                                <option value="+371" data-length="8">+371 Latvia (8 digits)</option>
+                                <option value="+372" data-length="8">+372 Estonia (8 digits)</option>
+                                <option value="+373" data-length="8">+373 Moldova (8 digits)</option>
+                                <option value="+374" data-length="8">+374 Armenia (8 digits)</option>
+                                <option value="+375" data-length="9">+375 Belarus (9 digits)</option>
+                                <option value="+376" data-length="6">+376 Andorra (6 digits)</option>
+                                <option value="+377" data-length="8">+377 Monaco (8 digits)</option>
+                                <option value="+378" data-length="10">+378 San Marino (10 digits)</option>
+                                <option value="+380" data-length="9">+380 Ukraine (9 digits)</option>
+                                <option value="+381" data-length="9">+381 Serbia (9 digits)</option>
+                                <option value="+382" data-length="8">+382 Montenegro (8 digits)</option>
+                                <option value="+383" data-length="8">+383 Kosovo (8 digits)</option>
+                                <option value="+385" data-length="9">+385 Croatia (9 digits)</option>
+                                <option value="+386" data-length="9">+386 Slovenia (9 digits)</option>
+                                <option value="+387" data-length="8">+387 Bosnia and Herzegovina (8 digits)</option>
+                                <option value="+389" data-length="8">+389 North Macedonia (8 digits)</option>
+                                <option value="+420" data-length="9">+420 Czech Republic (9 digits)</option>
+                                <option value="+421" data-length="9">+421 Slovakia (9 digits)</option>
+                                <option value="+423" data-length="7">+423 Liechtenstein (7 digits)</option>
+                                <option value="+500" data-length="5">+500 Falkland Islands (5 digits)</option>
+                                <option value="+501" data-length="7">+501 Belize (7 digits)</option>
+                                <option value="+502" data-length="8">+502 Guatemala (8 digits)</option>
+                                <option value="+503" data-length="8">+503 El Salvador (8 digits)</option>
+                                <option value="+504" data-length="8">+504 Honduras (8 digits)</option>
+                                <option value="+505" data-length="8">+505 Nicaragua (8 digits)</option>
+                                <option value="+506" data-length="8">+506 Costa Rica (8 digits)</option>
+                                <option value="+507" data-length="8">+507 Panama (8 digits)</option>
+                                <option value="+508" data-length="6">+508 Saint Pierre and Miquelon (6 digits)</option>
+                                <option value="+509" data-length="8">+509 Haiti (8 digits)</option>
+                                <option value="+590" data-length="9">+590 Guadeloupe / Saint Martin (9 digits)</option>
+                                <option value="+591" data-length="8">+591 Bolivia (8 digits)</option>
+                                <option value="+592" data-length="7">+592 Guyana (7 digits)</option>
+                                <option value="+593" data-length="9">+593 Ecuador (9 digits)</option>
+                                <option value="+594" data-length="9">+594 French Guiana (9 digits)</option>
+                                <option value="+595" data-length="9">+595 Paraguay (9 digits)</option>
+                                <option value="+596" data-length="9">+596 Martinique (9 digits)</option>
+                                <option value="+597" data-length="7">+597 Suriname (7 digits)</option>
+                                <option value="+598" data-length="8">+598 Uruguay (8 digits)</option>
+                                <option value="+599" data-length="7">+599 Curacao (7 digits)</option>
+                                <option value="+670" data-length="7">+670 Timor-Leste (7 digits)</option>
+                                <option value="+672" data-length="6">+672 Australian External Territory (6 digits)</option>
+                                <option value="+673" data-length="7">+673 Brunei (7 digits)</option>
+                                <option value="+674" data-length="7">+674 Nauru (7 digits)</option>
+                                <option value="+675" data-length="8">+675 Papua New Guinea (8 digits)</option>
+                                <option value="+676" data-length="5">+676 Tonga (5 digits)</option>
+                                <option value="+677" data-length="7">+677 Solomon Islands (7 digits)</option>
+                                <option value="+678" data-length="7">+678 Vanuatu (7 digits)</option>
+                                <option value="+679" data-length="7">+679 Fiji (7 digits)</option>
+                                <option value="+680" data-length="7">+680 Palau (7 digits)</option>
+                                <option value="+681" data-length="6">+681 Wallis and Futuna (6 digits)</option>
+                                <option value="+682" data-length="5">+682 Cook Islands (5 digits)</option>
+                                <option value="+683" data-length="4">+683 Niue (4 digits)</option>
+                                <option value="+685" data-length="7">+685 Samoa (7 digits)</option>
+                                <option value="+686" data-length="5">+686 Kiribati (5 digits)</option>
+                                <option value="+687" data-length="6">+687 New Caledonia (6 digits)</option>
+                                <option value="+688" data-length="5">+688 Tuvalu (5 digits)</option>
+                                <option value="+689" data-length="6">+689 French Polynesia (6 digits)</option>
+                                <option value="+690" data-length="4">+690 Tokelau (4 digits)</option>
+                                <option value="+691" data-length="7">+691 Micronesia (7 digits)</option>
+                                <option value="+692" data-length="7">+692 Marshall Islands (7 digits)</option>
+                                <option value="+850" data-length="9">+850 North Korea (9 digits)</option>
+                                <option value="+852" data-length="8">+852 Hong Kong (8 digits)</option>
+                                <option value="+853" data-length="8">+853 Macau (8 digits)</option>
+                                <option value="+855" data-length="9">+855 Cambodia (9 digits)</option>
+                                <option value="+856" data-length="9">+856 Laos (9 digits)</option>
+                                <option value="+880" data-length="10">+880 Bangladesh (10 digits)</option>
+                                <option value="+886" data-length="9">+886 Taiwan (9 digits)</option>
+                                <option value="+960" data-length="7">+960 Maldives (7 digits)</option>
+                                <option value="+961" data-length="8">+961 Lebanon (8 digits)</option>
+                                <option value="+962" data-length="9">+962 Jordan (9 digits)</option>
+                                <option value="+963" data-length="9">+963 Syria (9 digits)</option>
+                                <option value="+964" data-length="10">+964 Iraq (10 digits)</option>
+                                <option value="+965" data-length="8">+965 Kuwait (8 digits)</option>
+                                <option value="+966" data-length="9">+966 Saudi Arabia (9 digits)</option>
+                                <option value="+967" data-length="9">+967 Yemen (9 digits)</option>
+                                <option value="+968" data-length="8">+968 Oman (8 digits)</option>
+                                <option value="+970" data-length="8">+970 Palestine (8 digits)</option>
+                                <option value="+971" data-length="9">+971 United Arab Emirates (9 digits)</option>
+                                <option value="+972" data-length="9">+972 Israel (9 digits)</option>
+                                <option value="+973" data-length="8">+973 Bahrain (8 digits)</option>
+                                <option value="+974" data-length="8">+974 Qatar (8 digits)</option>
+                                <option value="+975" data-length="8">+975 Bhutan (8 digits)</option>
+                                <option value="+976" data-length="8">+976 Mongolia (8 digits)</option>
+                                <option value="+977" data-length="10">+977 Nepal (10 digits)</option>
+                                <option value="+992" data-length="9">+992 Tajikistan (9 digits)</option>
+                                <option value="+993" data-length="8">+993 Turkmenistan (8 digits)</option>
+                                <option value="+994" data-length="9">+994 Azerbaijan (9 digits)</option>
+                                <option value="+995" data-length="9">+995 Georgia (9 digits)</option>
+                                <option value="+996" data-length="9">+996 Kyrgyzstan (9 digits)</option>
+                                <option value="+998" data-length="9">+998 Uzbekistan (9 digits)</option>
+                            </select>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-8">
+                            <input type="tel"
+                                   t-attf-name="{{question.survey_id.id}}_{{question.id}}"
+                                   class="form-control phone-number-input"
+                                   t-attf-id="phone_number_{{question.id}}"
+                                   placeholder="رقم الهاتف"
+                                   t-att-required="question.constr_mandatory"
+                                   pattern="[0-9]*"
+                                   inputmode="numeric"
+                                   minlength="4"
+                                   maxlength="15"
+                                   oninvalid="this.setCustomValidity('الرجاء إدخال رقم هاتف صحيح')"
+                                   oninput="this.setCustomValidity('')"/>
+                            <small class="text-muted phone-hint" t-attf-id="phone_hint_{{question.id}}">اختر كود الدولة
+                                أولاً
+                            </small>
+                            <small class="text-danger phone-error d-none" t-attf-id="phone_error_{{question.id}}">الرقم
+                                غير صحيح
+                            </small>
+                        </div>
+                    </div>
+
+                    <script type="text/javascript">
+                        (function() {
+                        var questionId =<t t-esc="question.id"/>;
+                        var codeSelect = document.getElementById('country_code_' + questionId);
+                        var phoneInput = document.getElementById('phone_number_' + questionId);
+                        var phoneHint = document.getElementById('phone_hint_' + questionId);
+                        var phoneError = document.getElementById('phone_error_' + questionId);
+                        var requiredLength = 10;
+
+                        // Update hint when country code changes
+                        if (codeSelect) {
+                        codeSelect.addEventListener('change', function() {
+                        var selectedOption = this.options[this.selectedIndex];
+                        requiredLength = parseInt(selectedOption.getAttribute('data-length')) || 10;
+
+                        if (this.value) {
+                        phoneHint.textContent = 'أدخل ' + requiredLength + ' أرقام';
+                        phoneInput.setAttribute('minlength', requiredLength);
+                        phoneInput.setAttribute('maxlength', requiredLength);
+                        } else {
+                        phoneHint.textContent = 'اختر كود الدولة أولاً';
+                        phoneInput.value = '';
+                        }
+
+                        phoneError.classList.add('d-none');
+                        phoneInput.classList.remove('is-invalid');
+                        });
+                        }
+
+                        // Validate phone number on input
+                        if (phoneInput) {
+                        phoneInput.addEventListener('input', function(e) {
+                        // Only allow numbers
+                        this.value = this.value.replace(/[^0-9]/g, '');
+
+                        // Validate length
+                        if (this.value.length > 0) {
+                        if (this.value.length === requiredLength) {
+                        phoneError.classList.add('d-none');
+                        this.classList.remove('is-invalid');
+                        this.classList.add('is-valid');
+                        this.setCustomValidity('');
+                        } else {
+                        phoneError.textContent = 'يجب أن يكون الرقم ' + requiredLength + ' أرقام (حالياً: ' +
+                        this.value.length + ')';
+                        phoneError.classList.remove('d-none');
+                        this.classList.add('is-invalid');
+                        this.classList.remove('is-valid');
+                        this.setCustomValidity('يجب أن يكون الرقم ' + requiredLength + ' أرقام');
+                        }
+                        } else {
+                        phoneError.classList.add('d-none');
+                        this.classList.remove('is-invalid', 'is-valid');
+                        if (!this.hasAttribute('required')) {
+                        this.setCustomValidity('');
+                        }
+                        }
+                        });
+
+                        // Validate before form submit
+                        var form = phoneInput.form;
+                        if (form) {
+                        // Prevent default submit button behavior
+                        var submitBtn = form.querySelector('button[type="submit"]');
+                        if (submitBtn) {
+                        submitBtn.addEventListener('click', function(e) {
+                        // Check country code
+                        if (!codeSelect.value) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        codeSelect.setCustomValidity('الرجاء اختيار كود الدولة');
+                        codeSelect.reportValidity();
+                        return false;
+                        } else {
+                        codeSelect.setCustomValidity('');
+                        }
+
+                        // Check phone length
+                        if (phoneInput.value.length !== requiredLength) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        phoneInput.setCustomValidity('رقم الهاتف يجب أن يكون ' + requiredLength + ' أرقام');
+                        phoneInput.reportValidity();
+                        return false;
+                        } else {
+                        phoneInput.setCustomValidity('');
+                        }
+                        }, true);
+                        }
+
+                        form.addEventListener('submit', function(e) {
+                        // Final validation before submit
+                        if (!codeSelect.value) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        codeSelect.focus();
+                        return false;
+                        }
+
+                        if (phoneInput.value.length !== requiredLength) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        phoneInput.focus();
+                        return false;
+                        }
+
+                        // Combine country code and phone number
+                        phoneInput.value = codeSelect.value + phoneInput.value;
+                        }, true);
+                        }
+                        }
+                        })();
+                    </script>
+                </div>
+            </t>
+
+        </xpath>
+
+    </template>
+</odoo>

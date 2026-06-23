@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record id="event_config" model="ir.ui.view">
+		<field name="name">event.event.configuratorr.form.inherit</field>
+		<field name="model">event.event.configurator</field>
+		<field name="inherit_id" ref="event_sale.event_configurator_view_form" />
+		<field name="arch" type="xml">
+			<xpath expr="//group[1]" position="replace">
+
+				<field name="evailable_event_ids" invisible="1" />
+				<group>
+					<field name="registration_time" />
+				</group>
+
+				<group
+					invisible="not registration_time or not evailable_event_ids">
+					<p>
+						<span class="text-muted">There are no events available
+							at the exact selected time. You may choose from the
+							available ones on the same day, or switch the flag
+							below to submit a request to the responsible person.</span>
+					</p>
+					<field name="event_id"
+						domain="[('id','in',evailable_event_ids)]" />
+					<field name="raise_request" widget="boolean_toggle"  options="{'autosave': False}" />
+				</group>
+
+
+				<group
+					invisible="registration_time == False or (registration_time != False and evailable_event_ids)">
+					<p>
+						<span class="text-muted">No events are available on the
+							selected date. You can switch the flag below to
+							submit a request for the responsible person to
+							handle it.</span>
+					</p>
+					<field name="raise_request"  options="{'autosave': False}" widget="boolean_toggle" />
+				</group>
+
+
+				<field name="product_id" invisible="1" />
+
+			</xpath>
+		</field>
+	</record>
+
+
+</odoo>

@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data noupdate="1">
+
+		<record model="survey.survey" id="med_form_survey">
+			<field name="survey_type">custom</field>
+			<field name="title">Diver Medical | Participant Questionnaire</field>
+			<field name="user_id" ref="base.user_admin" />
+			<field name="access_mode">public</field>
+			<field name="is_attempts_limited" eval="True" />
+			<field name="questions_layout">one_page</field>
+				<field name="is_medical_form" eval="True"/>
+		</record>
+
+
+		<record model="survey.question" id="matrix_y_n">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">1</field>
+			<field name="title">Check if Yes</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_directions_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'1 - I have had problems with my lungs, breathing, heart and/or blood affecting my normal physical or mental performance.'}),
+			(0,0,{'value':'2 - I am over 45 years of age.'}),
+			(0,0,{'value':'3 - I struggle to perform moderate exercise (for example, walk 1.6 kilometer/one mile in 14 minutes or swim 200 meters/yards without resting), OR I have been unable to participate in a normal physical activity due to fitness or health reasons within the past 12 months.'}),
+			(0,0,{'value':'4 - I have had problems with my eyes, ears, or nasal passages/sinuses.'}),
+			(0,0,{'value':'5 - I have had surgery within the last 12 months, OR I have ongoing problems related to past surgery.'}),
+			(0,0,{'value':'6 - I have lost consciousness, had migraine headaches, seizures, stroke, significant head injury, or suffer from persistent neurologic injury or disease.'}),
+			(0,0,{'value':'7 - I am currently undergoing treatment (or have required treatment within the last five years) for psychological problems, personality disorder, panic attacks, or an addiction to drugs or alcohol; or, I have been diagnosed with a learning or developmental disability.'}),
+			(0,0,{'value':'8 - I have had back problems, hernia, ulcers, or diabetes.'}),
+			(0,0,{'value':'9 - I have had stomach or intestine problems, including recent diarrhea.'}),
+			(0,0,{'value':'10 - I am taking prescription medications (with the exception of birth control or anti-malarial drugs other than mefloquine (Lariam).'})
+			
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="p_p_sign">
+			<field name="sequence">10</field>
+			<field name="title">Participant Signature (or, if a minor,
+				participant‘s parent/guardian signature required.</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="p_p_date">
+			<field name="sequence">20</field>
+			<field name="title">Date (dd/mm/yyyy)</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="p_p_name">
+			<field name="sequence">30</field>
+			<field name="title">Participant Name (Print)</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="p_p_bdate">
+			<field name="sequence">40</field>
+			<field name="title">Birthdate (dd/mm/yyyy)</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="p_p_instructor">
+			<field name="sequence">50</field>
+			<field name="title">Instructor Name (Print)</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="f_n_instructor">
+			<field name="sequence">60</field>
+			<field name="title">Facility Name (Print)</field>
+			<field name="participant_signature_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxa">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">70</field>
+			<field name="title">BOX A – I HAVE/HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_directions_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Chest surgery, heart surgery, heart valve surgery, an implantable medical device (eg, stent, pacemaker, neurostimulator), pneumothorax, and/or chronic lung disease.'}),
+			(0,0,{'value':'Asthma, wheezing, severe allergies, hay fever or congested airways within the last 12 months that limits my physical activity/exercise.'}),
+			(0,0,{'value':'A problem or illness involving my heart such as: angina, chest pain on exertion, heart failure, immersion pulmonary edema, heart attack or stroke, OR am taking medication for any heart condition.'}),
+			(0,0,{'value':'Recurrent bronchitis and currently coughing within the past 12 months, OR have been diagnosed with emphysema.'}),
+			(0,0,{'value':'Symptoms affecting my lungs, breathing, heart and/or blood in the last 30 days that impair my physical or mental performance.'}),
+			
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxb">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">80</field>
+			<field name="title">BOX B – I AM OVER 45 YEARS OF AGE AND:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'I currently smoke or inhale nicotine by other means.'}),
+			(0,0,{'value':'I have a high cholesterol level.'}),
+			(0,0,{'value':'I have high blood pressure.'}),
+			(0,0,{'value':'I have had a close blood relative die suddenly or of cardiac disease or stroke before the age of 50, OR have a family history of heart disease before age 50 (including abnormal heart rhythms, coronary artery disease or cardiomyopathy).'}),
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxc">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">90</field>
+			<field name="title">BOX C – I HAVE/HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Sinus surgery within the last 6 months.'}),
+			(0,0,{'value':'Ear disease or ear surgery, hearing loss, or problems with balance.'}),
+			(0,0,{'value':'Recurrent sinusitis within the past 12 months.'}),
+			(0,0,{'value':'Eye surgery within the past 3 months.'}),
+			]" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+		<record model="survey.question" id="matrix_boxd">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">100</field>
+			<field name="title">BOX D – I HAVE/HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Head injury with loss of consciousness within the past 5 years.'}),
+			(0,0,{'value':'Persistent neurologic injury or disease.'}),
+			(0,0,{'value':'Recurring migraine headaches within the past 12 months, or take medications to prevent them.'}),
+			(0,0,{'value':'Blackouts or fainting (full/partial loss of consciousness) within the last 5 years.'}),
+				(0,0,{'value':'Epilepsy, seizures, or convulsions, OR take medications to prevent them.'}),
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxe">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">110</field>
+			<field name="title">BOX E – I HAVE/HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Behavioral health, mental or psychological problems requiring medical/psychiatric treatment.'}),
+			(0,0,{'value':'Major depression, suicidal ideation, panic attacks, uncontrolled bipolar disorder requiring medication/psychiatric treatment.'}),
+			(0,0,{'value':'Been diagnosed with a mental health condition or a learning/developmental disorder that requires ongoing care or special accommodation.'}),
+			(0,0,{'value':'An addiction to drugs or alcohol requiring treatment within the last 5 years.'}),
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxf">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">120</field>
+			<field name="title">BOX F – I HAVE/HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Recurrent back problems in the last 6 months that limit my everyday activity.'}),
+			(0,0,{'value':'Back or spinal surgery within the last 12 months.'}),
+			(0,0,{'value':'Diabetes, either drug or diet controlled, OR gestational diabetes within the last 12 months.'}),
+			(0,0,{'value':'An uncorrected hernia that limits my physical abilities.'}),
+			(0,0,{'value':'Active or untreated ulcers, problem wounds, or ulcer surgery within the last 6 months.'}),
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="matrix_boxg">
+			<field name="survey_id" ref="dive_center_checkin.med_form_survey" />
+			<field name="sequence">130</field>
+			<field name="title">BOX G – I HAVE HAD:</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="is_box_matrix" eval="True" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Ostomy surgery and do not have medical clearance to swim or engage in physical activity.'}),
+			(0,0,{'value':'Dehydration requiring medical intervention within the last 7 days.'}),
+			(0,0,{'value':'Active or untreated stomach or intestinal ulcers or ulcer surgery within the last 6 months.'}),
+			(0,0,{'value':'Frequent heartburn, regurgitation, or gastroesophageal reflux disease (GERD).'}),
+			(0,0,{'value':'Active or uncontrolled ulcerative colitis or Crohn’s disease.'}),
+				(0,0,{'value':'Bariatric surgery within the last 12 months.'}),
+			]" />
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'Yes'}),(0,0,{'value':'No'})]" />
+		</record>
+
+
+		<record model="survey.question" id="question1">
+			<field name="sequence">140</field>
+			<field name="title">Question1</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question2">
+			<field name="sequence">150</field>
+			<field name="title">Question2</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question3">
+			<field name="sequence">160</field>
+			<field name="title">Question3</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question4">
+			<field name="sequence">170</field>
+			<field name="title">Question4</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question5">
+			<field name="sequence">180</field>
+			<field name="title">Question5</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question6">
+			<field name="sequence">190</field>
+			<field name="title">Question6</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question7">
+			<field name="sequence">200</field>
+			<field name="title">Question7</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question8">
+			<field name="sequence">210</field>
+			<field name="title">Question8</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question9">
+			<field name="sequence">220</field>
+			<field name="title">Question9</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="question9">
+			<field name="sequence">230</field>
+			<field name="title">Question9</field>
+			<field name="sheet_3_question" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="s3_p_si">
+			<field name="sequence">240</field>
+			<field name="title">Participant’s Signature</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+		<record model="survey.question" id="s3_date">
+			<field name="sequence">250</field>
+			<field name="title">Date (Day / Month / Year)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+		<record model="survey.question" id="s3_si_parent">
+			<field name="sequence">260</field>
+			<field name="title">Signature of Parent or Guardian (where applicable)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+		<record model="survey.question" id="s3_bdate">
+			<field name="sequence">270</field>
+			<field name="title">Date (Day / Month / Year)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+		<record model="survey.question" id="s3_pa_si">
+			<field name="sequence">280</field>
+			<field name="title">Participant’s Signature</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+		<record model="survey.question" id="s3_ddd">
+			<field name="sequence">290</field>
+			<field name="title">Date (Day/Month/Year)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+		<record model="survey.question" id="s3_sign">
+			<field name="sequence">300</field>
+			<field name="title">Signature of Parent or Guardian (where applicable)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+		<record model="survey.question" id="s3_dddd">
+			<field name="sequence">310</field>
+			<field name="title">Date (Day/Month/Year)</field>
+			<field name="sheet_3_question_with_title" eval="True" />
+			<field
+				name="survey_id" ref="med_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+	</data>
+</odoo>

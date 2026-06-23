@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data noupdate="1">
+
+		<record model="survey.survey" id="checkin_form_survey">
+			<field name="survey_type">custom</field>
+			<field name="title">Check-In Form</field>
+			<field name="user_id" ref="base.user_admin" />
+			<field name="access_mode">public</field>
+			<field name="is_attempts_limited" eval="True" />
+			<field name="questions_layout">one_page</field>
+		</record>
+
+
+		<record model="survey.question" id="date_q">
+			<field name="sequence">10</field>
+			<field name="title">Date</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field
+				name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+		
+		
+		<record model="survey.question" id="checkout_date_q">
+			<field name="sequence">132</field>
+			<field name="title">Check-Out Date</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field
+				name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="activity_q">
+			<field name="sequence">20</field>
+			<field name="title">Activity</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+		<record model="survey.question" id="name_q">
+			<field name="sequence">23</field>
+			<field name="title">Name</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="surname_q">
+			<field name="sequence">25</field>
+			<field name="title">Surname</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+		<record model="survey.question" id="dob_q">
+			<field name="sequence">27</field>
+			<field name="title">Date of birth</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+		<record model="survey.question" id="nationality_q">
+			<field name="sequence">30</field>
+			<field name="title">Nationality</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+		<record model="survey.question" id="passport_no_q">
+			<field name="sequence">35</field>
+			<field name="title">Passport Number</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="hotel_q">
+			<field name="sequence">40</field>
+			<field name="title">Hotel</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="hotel_q">
+			<field name="sequence">45</field>
+			<field name="title">Hotel</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="room_number_q">
+			<field name="sequence">50</field>
+			<field name="title">Room Number</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="dep_date_q">
+			<field name="sequence">60</field>
+			<field name="title">Departure Date</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field
+				name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="level_q">
+			<field name="sequence">70</field>
+			<field name="title">Level of License</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+		<record model="survey.question" id="no_dives_date_q">
+			<field name="sequence">75</field>
+			<field name="title">Number of Dives</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field
+				name="question_type">numerical_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="last_dive_date_q">
+			<field name="sequence">80</field>
+			<field name="title">Date of Last dive</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field
+				name="question_type">date</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+
+		<record model="survey.question" id="address_q">
+			<field name="sequence">90</field>
+			<field name="title">Address</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="city_q">
+			<field name="sequence">100</field>
+			<field name="title">City</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="country_q">
+			<field name="sequence">110</field>
+			<field name="title">Country</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="email_q">
+			<field name="sequence">120</field>
+			<field name="title">E-Mail</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="tel_q">
+			<field name="sequence">130</field>
+			<field name="title">Tel</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="em_name_q">
+			<field name="sequence">140</field>
+			<field name="title">Emergency Contact/Name</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="em_tel_q">
+			<field name="sequence">150</field>
+			<field name="title">Emergency Contact/Tel</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="em_email_q">
+			<field name="sequence">150</field>
+			<field name="title">Emergency Contact/E-mail</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="em_address_q">
+			<field name="sequence">150</field>
+			<field name="title">Emergency Contact/Address</field>
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="True" />
+		</record>
+
+
+		<record model="survey.question" id="mask_q">
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="sequence">160</field>
+			<field name="title">Check if true</field>
+			<field name="question_type">matrix</field>
+			<field name="matrix_subtype">multiple</field>
+			<field name="suggested_answer_ids"
+				eval="[(5, 0, 0),
+			(0,0,{'value':'Mask'}),(0,0,{'value':'Fins'}),(0,0,{'value':'Boot'}),(0,0,{'value':'Suit'}),
+			(0,0,{'value':'BCD'}),(0,0,{'value':'Reg'}),(0,0,{'value':'Comp'}),(0,0,{'value':'Belt'}),
+			(0,0,{'value':'Kg'})
+			]" />
+			<field name="matrix_row_ids"
+				eval="[(5, 0, 0),(0,0,{'value':'True'})]" />
+
+		</record>
+
+
+		<record model="survey.question" id="invitees_q">
+			<field name="sequence">250</field>
+			<field name="title">Enter email addresses of others you'd like to
+				invite:</field>
+			<field name="is_invitees_question" eval="True" />
+			<field
+				name="survey_id" ref="dive_center_checkin.checkin_form_survey" />
+			<field name="question_type">char_box</field>
+			<field
+				name="constr_mandatory" eval="False" />
+		</record>
+
+	</data>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Menu Items -->
+        <menuitem id="menu_account_internal_transfer" 
+                  name="Internal Transfers" 
+                  parent="account.menu_finance_entries" 
+                  action="action_account_internal_transfer" 
+                  sequence="100"/>
+    </data>
+</odoo>

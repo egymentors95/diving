@@ -1,0 +1,57 @@
+<odoo>
+
+	<record id="processing_event_form_view" model="ir.ui.view">
+		<field name="name">process.event.request.form</field>
+		<field name="model">process.event.request</field>
+		<field name="arch" type="xml">
+
+			<form>
+				<group>
+					<group>
+						<field name="processing_type" />
+					</group>
+				</group>
+
+				<group invisible="processing_type != 'add_to_existing'">
+					<group>
+						<field name="event_id"
+							required="processing_type == 'add_to_existing'"
+							domain="[
+                        ('event_ticket_ids.product_id','=', product_id),
+                        ('date_end','&gt;=',time.strftime('%Y-%m-%d 00:00:00')),
+                      
+                    ]"
+							options="{'no_open': True, 'no_create': True}" />
+					</group>
+				</group>
+				<group invisible="processing_type != 'create_new_one'">
+					<group>
+					<field name="event_name" required="processing_type == 'create_new_one'"/>
+					<field name="event_template_id" required="processing_type == 'create_new_one'" domain="[('event_type_ticket_ids.product_id','=',product_id)]" options="{'no_open': True, 'no_create': True}"  />
+						<field name="date_begin" string="Date"
+							widget="daterange" required="processing_type == 'create_new_one'"
+							options="{'end_date_field': 'date_end'}" />
+						<field name="date_end" invisible="1" />
+					</group>
+				</group>
+
+				<footer>
+					<button name="action_process_requests" string="Process"
+						class="oe_highlight" type="object" />
+					<button special="cancel" data-hotkey="J" string="Discard" />
+				</footer>
+
+			</form>
+		</field>
+	</record>
+
+
+	<record id="processing_event_req_act" model="ir.actions.act_window">
+		<field name="name">Processing Event Request</field>
+		<field name="res_model">process.event.request</field>
+		<field name="view_mode">form</field>
+		<field name="target">new</field>
+	</record>
+
+
+</odoo>

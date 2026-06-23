@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_account_form_inherit" model="ir.ui.view">
+        <field name="name">account.account.form.inherit</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <field name="deprecated" position="after">
+                <field name="is_internal_transfer_account" 
+                       invisible="account_type not in ['asset_cash', 'asset_current']"
+                       help="Check this box to use this account for internal transfers between journals"/>
+            </field>
+        </field>
+    </record>
+</odoo>

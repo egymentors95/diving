@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record id="sale_order_view_form" model="ir.ui.view">
+		<field name="name">sale.order.form.inherit.event.sale</field>
+		<field name="model">sale.order</field>
+		<field name="inherit_id" ref="sale.view_order_form" />
+		<field name="arch" type="xml">
+			<xpath
+				expr="//field[@name='order_line']//form//field[@name='product_id']"
+				position="after">
+				<field name="registration_time" invisible="True" />
+				<field name="raise_request" invisible="True" />
+			</xpath>
+			<xpath
+				expr="//field[@name='order_line']//list//field[@name='product_id']"
+				position="after">
+				<field name="registration_time" column_invisible="True" />
+				<field name="raise_request" column_invisible="True" />
+			</xpath>
+		</field>
+	</record>
+
+
+	<record id="contact_search_view" model="ir.ui.view">
+		<field name="name">res.partner.search.inherit</field>
+		<field name="model">res.partner</field>
+		<field name="inherit_id" ref="base.view_res_partner_filter" />
+		<field name="arch" type="xml">
+			<field name="name" position="after">
+				<field name="box_no_id" />
+				<field name="check_out_date" />
+			</field>
+		</field>
+	</record>
+
+
+	<record id="contact_tree_view" model="ir.ui.view">
+		<field name="name">res.partner.form.inherit</field>
+		<field name="model">res.partner</field>
+		<field name="inherit_id" ref="base.view_partner_tree" />
+		<field name="arch" type="xml">
+			<field name="email" position="after">
+				<field name="box_no_id" />
+				<field name="check_out_date" />
+
+			</field>
+		</field>
+	</record>
+
+	<record id="contact_form_view" model="ir.ui.view">
+		<field name="name">res.partner.form.inherit</field>
+		<field name="model">res.partner</field>
+		<field name="inherit_id" ref="base.view_partner_form" />
+		<field name="arch" type="xml">
+
+			<div name="button_box" position="inside">
+				<button name="open_submitted_checkin_form"
+					invisible="num_of_sumbitted_checing_forms == 0"
+					string="Submited Checkin Forms" type="object"
+					icon="fa-check-square-o"
+					class="oe_stat_button" />
+
+				<field name="num_of_sumbitted_checing_forms" invisible="1" />
+
+			</div>
+
+
+			<page name="internal_notes" position="after">
+				<page string="Diver Details">
+					<group>
+						<group>
+							<field name="passport_id" />
+							<field name="country_name" />
+							<field name="box_no_id"
+								options="{'no_open': True, 'no_create': True}"
+								domain="[('availability_status','=','available')]" />
+
+						</group>
+						<group>
+							<field name="check_out_date" />
+							<field name="date_of_birth" />
+							<field name="nationality" />
+						</group>
+					</group>
+
+				</page>
+			</page>
+		</field>
+	</record>
+
+
+	<record id="survey_user_input_view_search" model="ir.ui.view">
+		<field name="name">survey.user_input.form.inherit</field>
+		<field name="model">survey.user_input</field>
+		<field name="inherit_id" ref="survey.survey_user_input_view_search" />
+		<field name="arch" type="xml">
+			<filter name="group_by_survey" position="after">
+				<filter name="group_by_status" string="Status" domain="[]"
+					context="{'group_by': 'state'}" />
+
+			</filter>
+		</field>
+	</record>
+
+	<record id="question_form" model="ir.ui.view">
+		<field name="name">survey.question.form.inherit</field>
+		<field name="model">survey.question</field>
+		<field name="inherit_id" ref="survey.survey_question_form" />
+		<field name="arch" type="xml">
+			<field name="question_type" position="after">
+
+				<field name="is_invitees_question" />
+
+			</field>
+
+		</field>
+	</record>
+
+	<record id="survey_user_input_form" model="ir.ui.view">
+		<field name="name">survey.user_input.form.inherit</field>
+		<field name="model">survey.user_input</field>
+		<field name="inherit_id" ref="survey.survey_user_input_view_form" />
+		<field name="arch" type="xml">
+			<field name="partner_id" position="replace" />
+			<field name="deadline" position="replace" />
+			<field name="survey_id" position="replace">
+				<field name="partner_id" />
+				<field name="sale_id"
+					options="{'no_open': True, 'no_create': True}" />
+				<field name="box_no_id" />
+				<field name="check_in_by" />
+			</field>
+			<xpath expr="//group[1]//group[2]" position="inside">
+				<field name="invited_by_id" />
+				<field name="invited_by_email" />
+			</xpath>
+
+			<field name="test_entry" position="replace" />
+			<field name="test_entry" position="replace" />
+			<field name="access_token" position="replace" />
+
+			<!-- Add signature tab to the existing notebook -->
+			<xpath expr="//notebook" position="inside">
+				<page string="Signature" name="signature_page" sequence="1">
+					<group>
+						<field name="signature" widget="image" />
+					</group>
+				</page>
+			</xpath>
+
+		</field>
+	</record>
+
+	<record id="survey.action_survey_user_input" model="ir.actions.act_window">
+		<field name="name">Check-In Form Submissions</field>
+		<field name="context">{'search_default_group_by_status':1}</field>
+	</record>
+
+
+	<menuitem id="checkin_form_submissions"
+		name="Check-In Form Submissions"
+		action="survey.action_survey_user_input"
+		parent="sale.sale_order_menu"
+		sequence="150" />
+
+
+	<record id="dive_center_checkin.checkin_form_submissions" model="ir.ui.menu">
+		<field name="groups_id" eval="[(5,0,0)]" />
+	</record>
+
+
+
+
+	<template id="retake_survey"
+		inherit_id="survey.survey_button_retake">
+		<xpath expr="//div[1]" position="replace" />
+
+	</template>
+
+	
+
+
+	<template id="survey_fill_form_in_progress"
+		inherit_id="survey.survey_fill_form_in_progress">
+
+
+		<xpath expr="//t[2]" position="after">
+			<!-- Only show sign button if not already signed -->
+			<t t-if="not answer.signature and not survey.is_medical_form">
+				<div class="text-center my-4">
+					<button type="button" class="btn btn-primary btn-lg"
+						data-bs-toggle="modal" data-bs-target="#signatureModal">
+						<i class="fa fa-pen-nib me-2"></i> Digital Signature
+						Required - Click to Sign </button>
+				</div>
+
+				<!-- Signature Modal -->
+				<div class="modal fade" id="signatureModal" tabindex="-1"
+					aria-labelledby="signatureModalLabel" aria-hidden="true">
+					<div class="modal-dialog modal-lg">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title" id="signatureModalLabel">Digital
+									Signature</h5>
+								<button type="button" class="btn-close"
+									data-bs-dismiss="modal" aria-label="Close"></button>
+							</div>
+							<div class="modal-body">
+								<div class="alert alert-info">
+									<i class="fa fa-info-circle"></i> By
+									signing, you confirm that the provided
+									customer details are accurate and accepted. </div>
+
+								<!-- Simple signature form -->
+								<div id="signatureForm"
+									t-att-data-action-url="answer.get_portal_url(suffix='/accept')"
+									t-att-data-json-url="answer.get_portal_url(suffix='/accept_json')">
+									<input type="hidden" name="csrf_token"
+										t-att-value="request.csrf_token()" />
+
+
+									<div class="mb-3">
+										<label for="signerName"
+											class="form-label">Full Name</label>
+										<input type="text" class="form-control"
+											id="signerName" name="name"
+											t-att-value="answer.partner_id.name or ''"
+											required="required" />
+									</div>
+
+									<div class="mb-3">
+										<label class="form-label">Signature</label>
+										<canvas id="signatureCanvas" width="600"
+											height="200"
+											style="border: 2px solid #dee2e6; border-radius: 8px; width: 100%; background: white; cursor: crosshair;"></canvas>
+										<input type="hidden" name="signature"
+											id="signatureData" />
+										<div class="mt-2">
+											<button type="button"
+												class="btn btn-sm btn-outline-secondary"
+												id="clearSignature">
+												<i class="fa fa-eraser"></i>
+												Clear </button>
+											<button type="button"
+												class="btn btn-sm btn-outline-primary"
+												id="autoSignature">
+												<i class="fa fa-magic"></i> Auto
+												Sign </button>
+										</div>
+									</div>
+
+									<div class="text-end">
+										<button type="button"
+											class="btn btn-secondary me-2"
+											data-bs-dismiss="modal">Cancel</button>
+										<button type="submit"
+											class="btn btn-primary"
+											id="submitSignature">
+											<i class="fa fa-check"></i> Accept
+											and Sign </button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<script>
+					<![CDATA[
+					(function() {
+						var isInitialized = false;
+						
+						function initializeSignature() {
+							if (isInitialized) {
+								return;
+							}
+							
+							var modal = document.getElementById('signatureModal');
+							var signatureButton = document.querySelector('[data-bs-target="#signatureModal"]');
+							
+							function initializeCanvas() {
+								function attemptCanvasInit(attempt) {
+									var canvas = document.getElementById('signatureCanvas');
+									if (!canvas) {
+										if (attempt < 5) {
+											setTimeout(() => attemptCanvasInit(attempt + 1), 100);
+										}
+										return;
+									}
+									
+									
+									var computedStyle = window.getComputedStyle(canvas);
+									// Check if canvas has proper dimensions
+									if (canvas.offsetWidth === 0 || canvas.offsetHeight === 0) {
+										console.warn(`Canvas has zero dimensions on attempt ${attempt}, retrying...`);
+										if (attempt < 5) {
+											setTimeout(() => attemptCanvasInit(attempt + 1), 200);
+										}
+										return;
+									}
+									
+									canvas.style.display = 'block';
+									canvas.style.visibility = 'visible';
+									canvas.style.width = '100%';
+									canvas.style.height = '200px';
+									canvas.style.border = '2px solid #dee2e6';
+									canvas.style.borderRadius = '8px';
+									canvas.style.background = 'white';
+									canvas.style.cursor = 'crosshair';
+									
+									canvas.offsetHeight; // Force reflow
+									
+									var rect = canvas.getBoundingClientRect();
+									var finalWidth = Math.floor(rect.width) || 600;
+									var finalHeight = Math.floor(rect.height) || 200;
+									canvas.width = finalWidth * 2;
+									canvas.height = finalHeight * 2;
+									var ctx = canvas.getContext('2d');
+									ctx.scale(2, 2);
+									ctx.clearRect(0, 0, finalWidth, finalHeight);
+									ctx.fillStyle = 'white';
+									ctx.fillRect(0, 0, finalWidth, finalHeight);
+									
+									canvas.style.width = finalWidth + 'px';
+									canvas.style.height = finalHeight + 'px';
+									
+									ctx.fillStyle = 'red';
+									ctx.fillRect(10, 10, 5, 5);
+									window.signatureCanvas = canvas;
+									window.signatureCtx = ctx;
+									window.isDrawing = false;
+									
+									function getEventPos(e) {
+										var rect = canvas.getBoundingClientRect();
+										var clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+										var clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+										return {
+											x: (clientX - rect.left),
+											y: (clientY - rect.top)
+										};
+									}
+									
+									function startDrawing(e) {
+										window.isDrawing = true;
+										var pos = getEventPos(e);
+										ctx.beginPath();
+										ctx.moveTo(pos.x, pos.y);
+										e.preventDefault();
+									}
+									
+									function draw(e) {
+										if (!window.isDrawing) return;
+										var pos = getEventPos(e);
+										ctx.lineWidth = 2;
+										ctx.lineCap = 'round';
+										ctx.strokeStyle = '#000';
+										ctx.lineTo(pos.x, pos.y);
+										ctx.stroke();
+										// Update signature data
+										var signatureDataEl = document.getElementById('signatureData');
+										if (signatureDataEl) {
+											signatureDataEl.value = canvas.toDataURL();
+										}
+										e.preventDefault();
+									}
+									
+									function stopDrawing(e) {
+										if (window.isDrawing) {
+											window.isDrawing = false;
+											ctx.beginPath();
+											e.preventDefault();
+										}
+									}
+									
+									canvas.onmousedown = canvas.onmousemove = canvas.onmouseup = canvas.onmouseleave = null;
+									canvas.ontouchstart = canvas.ontouchmove = canvas.ontouchend = null;
+									
+									canvas.addEventListener('mousedown', startDrawing);
+									canvas.addEventListener('mousemove', draw);
+									canvas.addEventListener('mouseup', stopDrawing);
+									canvas.addEventListener('mouseleave', stopDrawing);
+									canvas.addEventListener('touchstart', startDrawing, { passive: false });
+									canvas.addEventListener('touchmove', draw, { passive: false });
+									canvas.addEventListener('touchend', stopDrawing, { passive: false });
+									
+									// Setup buttons
+									var clearBtn = document.getElementById('clearSignature');
+									if (clearBtn) {
+										clearBtn.onclick = function() {
+											ctx.clearRect(0, 0, finalWidth, finalHeight);
+											ctx.fillStyle = 'white';
+											ctx.fillRect(0, 0, finalWidth, finalHeight);
+											document.getElementById('signatureData').value = '';
+										};
+									}
+									
+									var autoBtn = document.getElementById('autoSignature');
+									if (autoBtn) {
+										autoBtn.onclick = function() {
+											var name = document.getElementById('signerName').value;
+											if (name) {
+												ctx.clearRect(0, 0, finalWidth, finalHeight);
+												ctx.fillStyle = 'white';
+												ctx.fillRect(0, 0, finalWidth, finalHeight);
+												ctx.font = '30px cursive';
+												ctx.fillStyle = '#000';
+												ctx.textAlign = 'center';
+												ctx.fillText(name, finalWidth / 2, finalHeight / 2);
+												var signatureDataEl = document.getElementById('signatureData');
+												if (signatureDataEl) {
+													signatureDataEl.value = canvas.toDataURL();
+												}
+											}
+										};
+									}
+									
+									setTimeout(function() {
+										canvas.style.display = 'block';
+									}, 100);
+								}
+								
+								// Start first attempt immediately
+								attemptCanvasInit(1);
+							}
+							
+							modal.addEventListener('shown.bs.modal', initializeCanvas);
+							
+							if (signatureButton) {
+								signatureButton.addEventListener('click', function() {
+								});
+							}
+							
+							modal.addEventListener('shown.bs.modal', function() {
+								setTimeout(function() {
+									var formDiv = document.getElementById('signatureForm');
+									var submitBtn = document.getElementById('submitSignature');
+									
+									if (formDiv && submitBtn && !submitBtn.hasAttribute('data-listener-attached')) {
+										submitBtn.setAttribute('data-listener-attached', 'true');
+										
+										submitBtn.addEventListener('click', function(e) {
+											e.preventDefault();
+											
+											var signatureDataEl = document.getElementById('signatureData');
+											var signatureData = signatureDataEl ? signatureDataEl.value : '';
+											
+											if (!signatureData) {
+												alert('Please provide your signature first.');
+												return;
+											}
+											
+											if (submitBtn) {
+												submitBtn.disabled = true;
+												submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Signing...';
+											}
+											
+											var formData = new FormData();
+											var nameEl = document.getElementById('signerName');
+											var csrfEl = document.querySelector('input[name="csrf_token"]');
+											
+											formData.append('name', nameEl ? nameEl.value : '');
+											formData.append('signature', signatureData);
+											formData.append('csrf_token', csrfEl ? csrfEl.value : '');
+											
+											var actionUrl = formDiv.getAttribute('data-json-url');
+											fetch(actionUrl, {
+												method: 'POST',
+												body: formData,
+												headers: {
+													'X-Requested-With': 'XMLHttpRequest'
+												}
+											})
+											.then(function(response) {
+												if (!response.ok) {
+													throw new Error('Network response was not ok: ' + response.status);
+												}
+												return response.text();
+											})
+											.then(function(responseText) {
+												var modal = document.getElementById('signatureModal');
+												if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+													var modalInstance = bootstrap.Modal.getInstance(modal);
+													if (modalInstance) {
+														modalInstance.hide();
+													}
+												} else {
+													modal.style.display = 'none';
+													modal.classList.remove('show');
+													var backdrop = document.querySelector('.modal-backdrop');
+													if (backdrop) backdrop.remove();
+													document.body.classList.remove('modal-open');
+													document.body.style.paddingRight = '';
+												}
+												
+												var signatureSection = document.querySelector('[data-bs-target="#signatureModal"]').closest('.text-center');
+												if (signatureSection) {
+													signatureSection.style.display = 'none';
+												}
+												
+												var successHtml = '<div class="alert alert-success mt-3 text-center">' +
+													'<i class="fa fa-check-circle me-2"></i>' +
+													'<strong>Document Signed Successfully</strong>' +
+													'</div>';
+												
+												// Find where to insert the success message (after the survey form)
+												var insertPoint = document.querySelector('.oe_survey_form, form[name="1"]');
+												if (insertPoint && insertPoint.parentNode) {
+													var successDiv = document.createElement('div');
+													successDiv.innerHTML = successHtml;
+													insertPoint.parentNode.insertBefore(successDiv.firstChild, insertPoint.nextSibling);
+												}
+												
+												// Success - signature saved silently
+											})
+											.catch(function(error) {
+												alert('Error occurred: ' + error.message);
+												if (submitBtn) {
+													submitBtn.disabled = false;
+													submitBtn.innerHTML = '<i class="fa fa-check"></i> Accept and Sign';
+												}
+											});
+										});
+									}
+									
+								}, 300);
+							});
+							
+							isInitialized = true;
+						}
+						
+						// Multiple initialization strategies
+						
+						// Strategy 1: Immediate execution
+						if (document.readyState === 'loading') {
+							console.log('Document still loading, setting up listeners...');
+						} else {
+							setTimeout(initializeSignature, 100);
+						}
+						
+						document.addEventListener('DOMContentLoaded', function() {
+							setTimeout(initializeSignature, 100);
+						});
+						
+						window.addEventListener('load', function() {
+							setTimeout(initializeSignature, 100);
+						});
+						
+						setTimeout(function() {
+							initializeSignature();
+						}, 1000);
+						
+						// Strategy 5: Global function for manual triggering
+						window.initSignatureManually = function() {
+							initializeSignature();
+						};
+						
+					})();
+					]]>
+				</script>
+			</t>
+
+			<!-- Show signature if already signed -->
+			<t t-if="answer.signature">
+				<div class="alert alert-success mt-3 text-center">
+					<i class="fa fa-check-circle me-2"></i>
+					<strong>Document Signed Successfully</strong>
+				</div>
+			</t>
+		</xpath>
+
+	</template>
+
+
+	<record id="box_form_view" model="ir.ui.view">
+		<field name="name">box.no.form.inherit</field>
+		<field name="model">box.no</field>
+		<field name="arch" type="xml">
+
+			<list editable="top">
+				<field name="name" />
+				<field name="code" />
+				<field name="availability_status" />
+			</list>
+		</field>
+	</record>
+
+
+	<record id="action_box_no" model="ir.actions.act_window">
+		<field name="name">Box Numbers</field>
+		<field name="res_model">box.no</field>
+		<field name="view_mode">list,form</field>
+	</record>
+
+
+	<menuitem
+		id="box_no_menu"
+		name="Box Numbers"
+		sequence="25"
+		parent="sale.sale_menu_root"
+		action="action_box_no"
+	/>
+
+
+</odoo>

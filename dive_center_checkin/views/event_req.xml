@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+
+		<record id="event_request_view_form" model="ir.ui.view">
+			<field name="name">Event Request</field>
+			<field name="model">event.request</field>
+			<field name="arch" type="xml">
+				<form>
+					<header>
+						<field name="state" widget="statusbar" />
+					</header>
+					<sheet>
+						<widget name="web_ribbon" title="Event Created"
+							bg_color="bg-success"
+							invisible="state != 'event_created'" />
+						<div class="oe_title">
+							<h1>
+								<field name="name"
+								/>
+							</h1>
+						</div>
+
+						<group>
+							<group>
+								<field name="order_id" />
+								<field name="product_id" />
+								<field name="event_id"
+									invisible="state != 'event_created'" />
+							</group>
+							<group>
+								<field name="customer_id" />
+								<field name="registration_time" />
+								<field name="event_ticket_id"
+									invisible="state != 'event_created'" />
+							</group>
+
+
+						</group>
+					</sheet>
+				</form>
+			</field>
+		</record>
+
+
+		<record id="event_req_view_search" model="ir.ui.view">
+			<field name="name">account.tag.view.search</field>
+			<field name="model">event.request</field>
+			<field name="arch" type="xml">
+				<search>
+					<field name="name" />
+					<field name="product_id" />
+					<field name="customer_id" />
+					<field name="order_id" />
+					<separator />
+					<filter name="draft" string="Draft"
+						domain="[('state', '=', 'draft')]" />
+
+					<filter name="event_created" string="Event Created"
+						domain="[('state', '=', 'event_created')]" />
+
+					<group expand="0" string="Group By">
+						<filter string="State" name="state" domain="[]"
+							context="{'group_by': 'state'}" />
+						<filter string="Customer" name="customer" domain="[]"
+							context="{'group_by': 'customer_id'}" />
+						<filter string="Order" name="order" domain="[]"
+							context="{'group_by': 'order_id'}" />
+						<filter string="Product"
+							name="product"
+							context="{'group_by': 'product_id'}"
+						/>
+						<filter string="Registration Time" name="by_reg_time"
+							domain="[]"
+							context="{'group_by': 'registration_time'}"
+						/>
+					</group>
+
+				</search>
+			</field>
+		</record>
+
+
+		<record id="event_req_view_list" model="ir.ui.view">
+			<field name="name">account.tag.view.search</field>
+			<field name="model">event.request</field>
+			<field name="arch" type="xml">
+				<list>
+					<field name="name" />
+					<field name="order_id" />
+					<field name="product_id" />
+					<field name="customer_id" />
+					<field name="registration_time" />
+					<field name="state" />
+				</list>
+			</field>
+		</record>
+
+
+		<record id="event_req_act" model="ir.actions.act_window">
+			<field name="name">Event Requests</field>
+			<field name="res_model">event.request</field>
+			<field name="view_mode">list,form</field>
+			<field name="context">{'create': False,'edit':False,'delete':False}</field>
+		</record>
+
+		<menuitem id="menu_event_req"
+			parent="sale.sale_menu_root"
+			action="event_req_act" sequence="12" />
+
+
+		<record id="process_event_req_server_action" model="ir.actions.server">
+			<field name="name">Process Requests</field>
+			<field name="model_id" ref="dive_center_checkin.model_event_request" />
+			<field name="binding_model_id"
+				ref="dive_center_checkin.model_event_request" />
+			<field name="state">code</field>
+			<field name="code">action = records._process_event_reqs()</field>
+		</record>
+
+
+	</data>
+</odoo>

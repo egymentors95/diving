@@ -1,0 +1,26 @@
+<odoo>
+    <record id="view_sale_dive_wizard_form" model="ir.ui.view">
+        <field name="name">sale.dive.wizard.form</field>
+        <field name="model">sale.dive.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Dive Date And Time">
+                <group>
+                        <field name="dive_datetime"/>
+
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_add_dive_line" type="object" string="Add" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_dive_wizard" model="ir.actions.act_window">
+        <field name="name">Add Dive Info</field>
+        <field name="res_model">sale.dive.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

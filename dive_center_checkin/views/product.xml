@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+	<record id="sale_tree" model="ir.ui.view">
+		<field name="name">sale.order.form.inherit</field>
+		<field name="model">sale.order</field>
+		<field name="inherit_id" ref="sale.view_quotation_tree" />
+		<field name="arch" type="xml">
+			<field name="partner_id" position="after">
+				<field name="box_no_id" />
+			</field>
+
+		</field>
+	</record>
+
+
+	<record id="sale_search" model="ir.ui.view">
+		<field name="name">sale.order.form.inherit</field>
+		<field name="model">sale.order</field>
+		<field name="inherit_id" ref="sale.view_sales_order_filter" />
+		<field name="arch" type="xml">
+			<field name="name" position="after">
+				<field name="box_no_id" />
+			</field>
+
+		</field>
+	</record>
+
+	<record id="sale_form" model="ir.ui.view">
+		<field name="name">sale.order.form.inherit</field>
+		<field name="model">sale.order</field>
+		<field name="inherit_id" ref="sale.view_order_form" />
+		<field name="arch" type="xml">
+			<field name="partner_id" position="attributes">
+
+				<attribute name="context">{'res_partner_search_mode':
+					'customer', 'show_address': 1, 'show_vat':
+					True,'diving_customer':True}</attribute>
+			</field>
+
+			<div name="button_box" position="inside">
+				<button name="action_view_survey_participants" type="object"
+					class="oe_stat_button" icon="fa-check-square-o"
+					invisible="checkin_survey_partiipants_count == 0">
+					<field name="checkin_survey_partiipants_count"
+						widget="statinfo"
+						string="Check-In Survey Participants" />
+				</button>
+
+			</div>
+			<group name="partner_details" position="inside">
+				<field name="box_no_id"
+					domain="[('availability_status','=','available')]"
+					readonly="state in ['cancel','sale']" />
+			</group>
+		</field>
+	</record>
+
+
+	<record id="product_survey_form" model="ir.ui.view">
+		<field name="name">product.template.form.inherit</field>
+		<field name="model">product.template</field>
+		<field name="inherit_id" ref="product.product_template_only_form_view" />
+		<field name="arch" type="xml">
+			<xpath expr="//page[@name='sales']//group[@name='description']"
+				position="before">
+
+				<group string="Dive Center Check-In Survey"
+					name="dive_center_checkin">
+					<field colspan="2" name="survey_id" nolabel="1"
+					/>
+				</group>
+
+			</xpath>
+
+		</field>
+	</record>
+
+
+</odoo>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+		<record id="mail_template_dive_center_invitation" model="mail.template">
+			<field name="name">Invitation Check-in Survey</field>
+			<field name="model_id" ref="survey.model_survey_user_input" />
+			<field name="subject">Participate to {{
+				object.survey_id.display_name }}
+				survey</field>
+			<field name="email_from">{{ user.email_formatted }}</field>
+			<field name="email_to">{{ (object.partner_id.email_formatted or
+				object.email) }}</field>
+			<field name="description">Sent to participant when you share a
+				survey</field>
+			<field name="body_html" type="html">
+
+				<div style="margin: 0px; padding: 0px; font-size: 13px;">
+					<p style="margin: 0px; padding: 0px; font-size: 13px;"> Dear <t
+							t-out="object.partner_id.name or 'participant'">
+						participant</t>
+		<br />
+		<br />
+		<t>
+							We’re excited to have you on board with us.
+						</t>
+		<br />
+		<br />
+		<t>
+						To help us tailor our services to best meet your needs
+						and ensure a smooth start, we kindly invite you to
+						complete a brief Initiation Survey.
+						</t>
+		<div
+							style="margin: 16px 0px 16px 0px;">
+							<a t-att-href="(object.get_start_url())"
+								style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">
+								<t>
+									Start Survey
+								</t>
+							</a>
+						</div>
+		<br />
+		<br />
+		<t>
+						Thank you, and we look forward to diving in together!
+						Best regards,
+						</t>
+					</p>
+				</div>
+			</field>
+			<field name="lang">{{ object.partner_id.lang }}</field>
+		</record>
+
+
+	</data>
+
+</odoo>

@@ -1,0 +1,40 @@
+<odoo>
+    <record id="event_event_form_inherit_crew" model="ir.ui.view">
+        <field name="name">event.event.form.crew</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="event.view_event_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@class='oe_button_box']" position="inside">
+                <button
+                        name="action_open_event_vehicles"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-bus">
+                    <field name="vehicle_count" widget="statinfo" string="Vehicles"/>
+                </button>
+            </xpath>
+
+               <xpath expr="//header" position="inside">
+                <button
+                    name="action_print_hotel_transfer_xlsx"
+                    type="object"
+                    string="Download Excel"
+                    class="btn-primary"
+                    icon="fa-file-excel-o"/>
+            </xpath>
+
+
+            <!-- أضف بعد field name -->
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="vehicle_ids" widget="many2many_tags"/>
+                <field name="driver_ids" widget="many2many_tags"/>
+                <field name="guide_ids" widget="many2many_tags"/>
+                <field name="representative_ids" widget="many2many_tags"/>
+                <field name="camera_man_ids" widget="many2many_tags"/>
+                <field name="helper_ids" widget="many2many_tags"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

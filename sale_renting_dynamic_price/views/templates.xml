@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<template id="rental_product"
+		inherit_id="website_sale_renting.cart"
+		>
+		<xpath expr="//input[@name='default_start_date']"
+			position="after">
+			<input  name="combo_num_of_days" type="hidden" t-att-value="website_sale_order._get_duration_period()"/>
+			
+		</xpath>
+		
+		<xpath expr="//input[@name='renting_end_date']" position="attributes">
+		
+		<attribute name="t-att-readonly">website_sale_order._get_duration_period()>0</attribute>
+		</xpath>
+
+
+	</template>
+
+</odoo>

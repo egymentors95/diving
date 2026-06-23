@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_box_no,access.box.no,model_box_no,,1,0,0,0
+access_box_no,access.box.no,model_box_no,sales_team.group_sale_salesman,1,1,1,1
+access_process_event_req,process.event.req,model_process_event_request,sales_team.group_sale_salesman,1,1,1,1
+access_event_req,process.event.req,model_event_request,sales_team.group_sale_salesman,1,1,1,1

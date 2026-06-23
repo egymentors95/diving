@@ -1,0 +1,1221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<data>
+
+		<template id="survey.survey_page_print" name="Survey: print page">
+			<t t-call="survey.layout">
+				<t t-set="survey_form_readonly" t-value="true" />
+				<t t-if="answer.test_entry"
+					t-call="survey.survey_button_form_view" />
+				<t t-if="not survey.is_medical_form">
+					<div class="wrap">
+						<div class="o_survey_print o_container_small">
+							<div class="pt-5 mt32">
+								<h1>
+									<span t-field='survey.title'
+										class="text-break" />
+								</h1>
+								<t t-if="survey.description">
+									<div t-field='survey.description'
+										class="oe_no_empty text-break" />
+								</t>
+								<div class="d-flex gap-2">
+									<t t-if="review"
+										t-call="survey.survey_button_retake" />
+									<p>
+										<a role="button" title="Print Results"
+											class="btn btn-secondary btn-lg d-print-none o_survey_user_results_print">
+											<i class="fa fa-print" />
+										</a>
+									</p>
+								</div>
+							</div>
+							<div t-if="graph_data" class="o_survey_result px-4">
+								<div class="survey_graph mb-4"
+									data-graph-type="doughnut"
+									t-att-data-graph-data="graph_data">
+									<canvas id="doughnut_chart"
+										class="w-100 h-auto mx-auto"></canvas>
+								</div>
+								<div t-if="survey.page_ids"
+									class="survey_graph d-none d-md-block"
+									data-graph-type="by_section"
+									t-att-data-graph-data="graph_data">
+									<canvas id="by_section_chart"
+										class="w-100 h-auto mx-auto"></canvas>
+								</div>
+							</div>
+							<div class="mt-5">
+								<fieldset disabled="disabled">
+									<t t-set="question" t-value="False" />
+									<t t-foreach='survey.question_and_page_ids'
+										t-as='question'>
+										<t
+											t-if="question.is_page and
+                                            (any(q in questions_to_display for q in question.question_ids)
+                                            or not is_html_empty(question.description))">
+											<hr
+												t-if="question != survey.page_ids[0]"
+												class="my-5" />
+											<div class="o_page_header mb-5">
+												<h1 t-field='question.title'
+													class="text-break fs-2" />
+												<div t-if="question.description"
+													t-field='question.description'
+													class="oe_no_empty" />
+											</div>
+										</t>
+										<t
+											t-if="not question.is_page and not answer or (question in answer.predefined_question_ids &amp; questions_to_display)">
+											<t t-set="answer_lines"
+												t-value="answer.user_input_line_ids.filtered(lambda line: line.question_id == question)" />
+											<div class="js_question-wrapper"
+												t-att-id="question.id">
+												<h2 class="fs-4">
+													<span
+														t-field='question.title'
+														class="text-break" />
+													<span
+														t-if="question.constr_mandatory"
+														class="text-danger">*</span>
+													<span
+														t-if="scoring_display_correction"
+														class="badge rounded-pill"
+														t-att-data-score-question="question.id"></span>
+												</h2>
+												<div
+													class="text-muted oe_no_empty mt-1 text-break"
+													t-if="not is_html_empty(question.description)"
+													t-field='question.description' />
+												<t
+													t-if="question.question_type in ['numerical_box', 'date', 'datetime', 'text_box', 'char_box']">
+													<t t-if="answer_lines">
+														<t t-set="answer_line"
+															t-value="answer_lines[0]" />
+														<t
+															t-if="answer_line.skipped">
+															<!-- question was
+														skipped, display an
+														orange block with the
+														text "Skipped" in place
+														of the answer -->
+															<div class="row g-0">
+																<div
+																	class="col-12 col-md-6 col-lg-4 rounded ps-4 o_survey_question_skipped">
+																	<input
+																		type="text"
+																		t-attf-class="form-control fst-italic o_survey_question_{{question.question_type}} bg-transparent rounded-0 p-0"
+																		value="Skipped" />
+																</div>
+															</div>
+														</t>
+														<t
+															t-elif="answer_line.survey_id.scoring_type != 'no_scoring' and question.question_type in ['numerical_box', 'date', 'datetime'] and question['answer_%s' % question.question_type]">
+															<div class="row g-0">
+																<div
+																	t-attf-class="col-12 col-md-6 col-lg-4 rounded ps-4 #{'bg-success' if answer_line.answer_is_correct else 'bg-danger'}">
+																	<t
+																		t-if="question.question_type == 'numerical_box'"
+																		t-call="survey.question_numerical_box" />
+																	<t
+																		t-if="question.question_type == 'date'"
+																		t-call="survey.question_date" />
+																	<t
+																		t-if="question.question_type == 'datetime'"
+																		t-call="survey.question_datetime" />
+																</div>
+															</div>
+														</t>
+														<t t-else="">
+															<t
+																t-if="question.question_type == 'text_box'"
+																t-call="survey.question_text_box" />
+															<t
+																t-if="question.question_type == 'char_box'"
+																class="o_survey_print o_survey_comment_container p-0">
+																<span
+																	t-out="answer_lines[0].value_char_box or None" />
+															</t>
+															<t
+																t-if="question.question_type == 'numerical_box'"
+																t-call="survey.question_numerical_box" />
+															<t
+																t-if="question.question_type == 'date'"
+																t-call="survey.question_date" />
+															<t
+																t-if="question.question_type == 'datetime'"
+																t-call="survey.question_datetime" />
+														</t>
+														<t
+															t-if="answer_lines.survey_id.scoring_type != 'no_scoring'
+                                                    and question.question_type in ['numerical_box', 'date', 'datetime']
+                                                    and question['answer_%s' % question.question_type]
+                                                    and not answer_line.answer_is_correct">
+															<div class="row g-0">
+																<t
+																	t-set="correct_answer"
+																	t-value="question['answer_%s' % question.question_type ]" />
+																<div
+																	class="col-12 text-success mt-1">
+																	The correct
+																	answer was: <strong
+																		t-esc="correct_answer"
+																		t-if="question.question_type == 'numerical_box'" />
+                                                            <strong
+																		t-esc="format_date(correct_answer)"
+																		t-if="question.question_type == 'date'" />
+                                                            <strong
+																		t-esc="format_datetime(correct_answer)"
+																		t-if="question.question_type == 'datetime'" />
+																</div>
+															</div>
+														</t>
+													</t>
+													<t t-else="">
+														<t
+															t-if="question.question_type == 'text_box'"
+															t-call="survey.question_text_box" />
+														<t
+															t-if="question.question_type == 'char_box'"
+															t-call="survey.question_char_box" />
+														<t
+															t-if="question.question_type == 'numerical_box'"
+															t-call="survey.question_numerical_box" />
+														<t
+															t-if="question.question_type == 'date'"
+															t-call="survey.question_date" />
+														<t
+															t-if="question.question_type == 'datetime'"
+															t-call="survey.question_datetime" />
+													</t>
+												</t>
+												<t
+													t-if="question.question_type == 'simple_choice'"
+													t-call="survey.question_simple_choice" />
+												<t
+													t-if="question.question_type == 'scale'"
+													t-call="survey.question_scale" />
+												<t
+													t-if="question.question_type == 'multiple_choice'"
+													t-call="survey.question_multiple_choice" />
+												<t
+													t-if="question.question_type == 'matrix'"
+													t-call="survey.question_matrix" />
+												<t
+													t-if="question.question_type == 'upload_file'">
+													<t
+														t-call="survey_upload_file.multi_upload_file" />
+												</t>
+
+												<t
+													t-if="question.question_type in ['simple_choice', 'multiple_choice', 'matrix', 'scale']">
+													<t t-if="answer_lines">
+														<t
+															t-if="answer_lines[0].skipped">
+															<div class="row g-0">
+																<div
+																	class="col-12 o_survey_choice_question_skipped mt-1">
+																	This
+																	question
+																	was skipped
+																</div>
+															</div>
+														</t>
+													</t>
+												</t>
+												<div
+													class="o_survey_question_error overflow-hidden border-0 py-0 px-3 alert alert-danger"
+													role="alert"></div>
+											</div>
+										</t>
+									</t>
+									<!--Set question to false to avoid background miss match as last question is still in context and is used in survey.layout t-call.-->
+									<t t-set="question" t-value="False" />
+								</fieldset>
+							</div>
+						</div>
+					</div>
+				</t>
+
+
+				<t t-else="">
+					<div class="wrap">
+						<div class="o_survey_print o_container_small"
+							style="max-width:1500px;">
+							<div class="row" style="margin-bottom:20px;">
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/dan.png"
+										style="width:100%;height:100%"
+									/>
+								</div>
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/WRSTCenh.png"
+										style="width:100%;height:100%"
+									/>
+								</div>
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/images.jpeg"
+										style="width:100%;height:100%"
+									/>
+								</div>
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/images.png"
+										style="width:100%;height:100%"
+									/>
+								</div>
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/ll.png"
+										style="width:100%;height:100%"
+									/>
+								</div>
+								<div class="col-2">
+									<img
+										src="/dive_center_checkin/static/src/img/CMAS.png"
+										style="width:100%;height:100%"
+									/>
+								</div>
+							</div>
+
+							<div class="row">
+								<h1>
+									<span t-field='survey.title'
+										class="text-break" />
+								</h1>
+
+							</div>
+
+							<div class="row">
+								<div class="col-12" t-esc="survey.survey_header"></div>
+							</div>
+
+							<div class="row" style="margin-top:40px">
+								<h3 class="text-center">Directions</h3>
+							</div>
+
+							<div class="row" style="margin-top:40px">
+								<p><span style="font-weight: bold;">Complete
+									this questionnaire as a prerequisite to a
+									recreational scuba diving or freediving
+									course.<br /> Note to women: </span>If you
+									are pregnant, or attempting to become
+									pregnant,<em>do
+										not dive.</em></p>
+							</div>
+
+
+							<div class="mt-5">
+								<fieldset disabled="disabled">
+									<t t-set="question" t-value="False" />
+									<t
+										t-foreach='survey.question_and_page_ids.filtered(lambda x:x.is_directions_matrix)'
+										t-as='question'>
+										<t
+											t-if="question.is_page and
+                                            (any(q in questions_to_display for q in question.question_ids)
+                                            or not is_html_empty(question.description))">
+											<hr
+												t-if="question != survey.page_ids[0]"
+												class="my-5" />
+											<div class="o_page_header mb-5">
+												<div t-if="question.description"
+													t-field='question.description'
+													class="oe_no_empty" />
+											</div>
+										</t>
+										<t
+											t-if="not question.is_page and not answer or (question in answer.predefined_question_ids &amp; questions_to_display)">
+											<t t-set="answer_lines"
+												t-value="answer.user_input_line_ids.filtered(lambda line: line.question_id == question)" />
+											<div class="js_question-wrapper"
+												t-att-id="question.id">
+												<h2 class="fs-4">
+													<span
+														t-if="question.constr_mandatory"
+														class="text-danger">*</span>
+													<span
+														t-if="scoring_display_correction"
+														class="badge rounded-pill"
+														t-att-data-score-question="question.id"></span>
+												</h2>
+												<div
+													class="text-muted oe_no_empty mt-1 text-break"
+													t-if="not is_html_empty(question.description)"
+													t-field='question.description' />
+												<t
+													t-if="question.question_type == 'matrix'"
+													t-call="survey.question_matrix" />
+											</div>
+										</t>
+									</t>
+
+
+									<t
+										t-if="survey.question_ids.filtered(lambda q:  q.participant_signature_question)">
+
+										<div
+											style="border: 1px solid black;padding:25px;margin-top:20px;">
+											<h3 class="text-center mt16">Participant
+												Signature</h3>
+											<p>
+												<b>If you answered NO </b>to all
+												10 questions above, a medical
+												evaluation is not required.
+												Please read and agree to the
+												participant statement below by
+												signing and dating it. </p>
+
+
+											<p>
+												<b>Participant Statement:</b> I
+												have answered all questions
+												honestly, and understand that I
+												accept responsibility for any
+												consequences resulting from any
+												questions I may have answered
+												inaccurately or for my failure
+												to disclose any existing or past
+												health conditions. </p>
+
+											<div class="row">
+												<div class="col-8">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[0:1] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+												</div>
+												<div class="col-4">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[1:2] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+
+												</div>
+											</div>
+
+											<div class="row">
+												<div class="col-8">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[2:3] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+												</div>
+												<div class="col-4">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[3:4] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-8">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[4:5] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+												</div>
+												<div class="col-4">
+													<t
+														t-foreach="survey.question_ids.filtered(lambda x:x.participant_signature_question)[5:6] "
+														t-as="question">
+														<t
+															t-call="survey.question_container" />
+													</t>
+												</div>
+											</div>
+											<p>
+												<b>* If you answered YES</b> to
+												questions 3, 5or 10 above <b>OR</b>
+												to any of the questions on page
+												2, please read and agree to the
+												statement above by signing and
+												dating it <b> AND take all
+													three pages of this form
+												(Participant
+													Questionnaire and the
+												Physician’s Evaluation Form) to
+												your
+													physician </b>for a medical
+												evaluation. Participation in a
+												diving course requires your
+												physician’s approval. </p>
+										</div>
+									</t>
+
+
+									<div style="margin-top:100px;">
+										<t
+											t-foreach="survey.question_ids.filtered(lambda q:  q.is_box_matrix)"
+											t-as="question">
+											<t
+												t-if="question in answer.predefined_question_ids"
+												t-call="survey.question_container" />
+										</t>
+									</div>
+
+
+									<div class="row" style="padding-top:40px;">
+										<div class="col-2">
+											<!--	  <img
+								src="/dive_center_checkin/static/src/img/padi.png"
+								style="width:28%;height:100%"
+							/> -->
+										</div>
+										<div class="col-10">
+											<div
+												style="clip-path: polygon(0% 0%, 0% 0%, 95% 0%, 100% 94%, 0% 100%);;background-color: #222;color: #fff;   padding: 15px 25px;font-size: 25px;font-weight: 500;">
+												Non-Agency Disclosure and
+												Acknowledgment
+												Agreement</div>
+											<div
+												style="margin-top:15px; font-size:18px;font-weight:bold">
+												In European Union and European
+												Free Trade
+												Association countries use
+												alternative form.</div>
+
+											<div
+												style="margin-top:15px; font-size:18px;">Please
+												read carefully and fill in all
+												blanks
+												before
+												signing.</div>
+
+											<div
+												style="font-size: 18px;font-weight: 500;">
+												I understand and agree that PADI
+												Members (“Members”), including <t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[:1]"
+													t-as="question">
+													<span
+														style="height:10px;width:350px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+
+												</t>
+											</div>
+											<div
+												style="font-size: 18px;font-weight: 500;">
+												and/or
+												any individual PADI Instructors
+												and Divemasters
+												associated with the program in
+												which I am
+												participat
+											</div>
+										</div>
+									</div>
+
+
+									<div class="row">
+										<span>ing, are licensed to use various
+											PADI Trademarks and to conduct PADI
+											training, but are not agents,
+											employees or franchisees of PADI
+											Americas, Inc, or its parent,
+											subsidiary and affiliated
+											corporations (“PADI”). I further
+											understand that Member business
+											activities are independent, and are
+											neither owned nor operated by PADI,
+											and that while PADI establishes the
+											standards for PADI diver training
+											programs, it is not responsible for,
+											nor does it have the right to
+											control, the operation of the
+											Members’ business activities and the
+											day-to day conduct of PADI programs
+											and supervision of divers by the
+											Members or their associated staff. I
+											further understand and agree on
+											behalf of myself, my heirs and my
+											estate that in the event of an
+											injury or death during this
+											activity, neither I nor my estate
+											shall seek to hold PADI liable for
+											the actions, inactions or negligence
+											of <t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[1:2]"
+												t-as="question">
+												<span
+													style="height:10px;width:350px;display:inline-block!important">
+													<t
+														t-call="survey.question_container" />
+												</span>
+
+											</t>and/or
+											the instructors and divemasters
+											associated with the activity.</span>
+									</div>
+									<div class="row"
+										style="padding-top:40px;margin-left:2px;">
+										<div class="col-8"
+											style="margin-left:5px;clip-path: polygon(0% 0%, 0% 0%, 95% 0%, 100% 94%, 0% 100%);background-color: #222;color: #fff;padding: 15px 25px;font-size:25px;font-weight: 500;">
+											Liability Release and Assumption of
+											Risk Agreement</div>
+
+									</div>
+
+									<div class="row">
+										<div class="col-8"
+											style="margin-left:5px; padding: 10px 20px;font-size: 18px;font-weight: 500;">In
+											European Union and European Free
+											Trade
+											Association countries use
+											alternative form.</div>
+
+									</div>
+
+									<div class="row">
+										<div class="col-8"
+											style="font-weight:bold;margin-left:6px;font-size: 18px;">
+											Please read carefully and fill in
+											all blanks before
+											signing.</div>
+
+									</div>
+									<div class="row">
+										<div class="col-6"
+											style="font-size: 18px;font-weight: 500;">
+											I, <t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[2:3]"
+												t-as="question">
+												<span
+													style="height:10px;width:350px;display:inline-block!important">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+							<span>
+											, hereby affirm that I am aware that
+											skin and scuba diving have inherent
+											risks which may result in serious
+											injury or death.<br /> I understand
+											that diving with compressed air
+											involves certain inherent risks;
+											including but not limited to
+											decompression sickness, embolism or
+											other hyperbaric/air expansion
+											injury that require treatment in a
+											recompression chamber. I further
+											understand that the open water
+											diving trips which are necessary for
+											training and for certification may
+											be conducted at a site that is
+											remote, either by time or distance
+											or both, from such a recompression
+											chamber. I still choose to proceed
+											with such instructional dives in
+											spite of the possible absence of a
+											recompression chamber in proximity
+											to the dive site.<br /> I understand
+											and agree that neither my
+											instructor(s), <t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[3:4]"
+													t-as="question">
+													<span
+														style="height:10px;width:410px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t>
+							<br />
+											the facilit y through which I
+											receive my instruction, <t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[4:5]"
+													t-as="question">
+													<span
+														style="height:10px;width:410px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t><br />
+											nor PADI Americas, Inc., nor its
+											affiliate and subsidiary
+											corporations, nor any of their
+											respective employees, officers,
+											agents, contractors or assigns
+											(hereinafter referred to as
+											“Released Parties”) may be held
+											liable or responsible in any way for
+											any injury, death or other damages
+											to me, my family, estate, heirs or
+											assigns that may occur as a result
+											of my participation in this diving
+											program or as a result of the
+											negligence of any party, including
+											the Released Parties, whether
+											passive or active.<br />In
+											consideration of being allowed to
+											participate in this course (and
+											optional Adventure Dive),
+											hereinafter referred to as
+											“program,” I hereby personally
+											assume all risks of this program,
+											whether foreseen or unforeseen, that
+											may befall me while I am a
+											participant in this program
+											including, but not limited to, the
+											academics, confined water and/or
+											open water activities.<br />I
+											further release, exempt and hold
+											harmless said program and Released
+											Parties from any claim or lawsuit by
+											me, my family, estate, heirs or
+											assigns, arising out of my
+											enrollment and participation in this
+											program including both claims
+											arising during the program or after
+											I receive my certification. </span>
+										</div>
+
+										<div class="col-6"
+											style="font-size: 18px;font-weight: 500;">
+											<span> I also understand that skin
+												diving and scuba diving are
+												physically strenuous activities
+												and that I will be exerting
+												myself during this program, and
+												that if I am injured as a result
+												of heart attack, panic,
+												hyperventilation, drowning or
+												any other cause, that I
+												expressly assume the risk of
+												said injuries and that I will
+												not hold the Released Parties
+												responsible for the same. <br />I
+												further state that I am of
+												lawful age and legally competent
+												to sign this liability release,
+												or that I have acquired the
+												written consent of my parent or
+												guardian. I understand the terms
+												herein are contractual and not a
+												mere recital, and that I have
+												signed this Agreement of my own
+												free act and with the knowledge
+												that I hereby agree to waive my
+												legal rights. I further agree
+												that if any provision of this
+												Agreement is found to be
+												unenforceable or invalid, that
+												provision shall be severed from
+												this Agreement. The remainder of
+												this Agreement will then be
+												construed as though the
+												unenforceable provision had
+												never been contained herein.<br />I
+												understand and agree that I am
+												not only giving up my right to
+												sue the Released Parties but
+												also any rights my heirs,
+												assigns, or beneficiaries may
+												have to sue the Released Parties
+												resulting from my death. I
+												further represent I have the
+												authority to do so and that my
+												heirs, assigns, or beneficiaries
+												will be estopped from claiming
+												otherwise because of my
+												representations to the Released
+												Parties.<br /> I, <t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[5:6]"
+													t-as="question">
+													<span
+														style="height:10px;width:350px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t>,
+												BY THIS INSTRUMENT AGREE TO
+												EXEMPT AND RELEASE MY
+												INSTRUCTORS,<t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[6:7]"
+													t-as="question">
+													<span
+														style="height:10px;width:330px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t>
+												,THE FACILITY THROUGH WHICH I
+												RECEIVE MY INSTRUCTION, <t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[7:8]"
+													t-as="question">
+													<span
+														style="height:10px;width:450px;display:inline-block!important">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t>
+												, AND PADI AMERICAS, INC., AND
+												ALL RELATED ENTITIES AS DEFINED
+												ABOVE, FROM ALL LIABILITY OR
+												RESPONSIBILITY WHATSOEVER FOR
+												PERSONAL INJURY, PROPERTY DAMAGE
+												OR WRONGFUL DEATH HOWEVER
+												CAUSED, INCLUDING, BUT NOT
+												LIMITED TO, THE NEGLIGENCE OF
+												THE RELEASED PARTIES, WHETHER
+												PASSIVE OR ACTIVE. </span>
+
+
+										</div>
+
+									</div>
+
+									<div class="row" style="margin-top:10px;">
+										<div class="col-12">
+											<span
+												style="fot-size:15px;font-weight:bold;">I
+												HAVE
+												FULLY INFORMED MYSELF AND MY
+												HEIRS OF THE
+												CONTENTS OF THIS NON-AGENCY
+												DISCLOSURE AND
+												ACKNOWLDGEMENT AGREEMENT AND
+												LIABILITY RELEASE
+												AND ASSUMPTION OF RISK AGREEMENT
+												BY READING BOTH
+												BEFORE SIGNING
+												BELOW ON BEHALF OF MYSELF AND MY
+												HEIRS.</span>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-8">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[0:1]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+										<div class="col-4">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[1:2]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-8">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[2:3]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+										<div class="col-4">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[3:4]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+									</div>
+
+
+									<div class="row" style="padding-top:40px;">
+										<div class="col-4" />
+										<div class="col-8"
+											style="clip-path: polygon(0% 0%, 0% 0%, 95% 0%, 100% 94%, 0% 100%);;background-color: #222;color: #fff;   padding: 15px 25px;font-size: 25px;font-weight: 500;">
+											Standard Safe Diving Practices
+											Statement of
+											Understanding</div>
+
+										<div class="col-4" />
+									</div>
+									<div class="row" style="padding-top:20px;">
+										<div class="col-4" />
+										<div class="col-8"
+											style="font-size: 18px;font-weight: bold;">
+											Please read carefully before
+											signing. </div>
+
+									</div>
+
+									<div class="row" style="padding-top:25px;">
+
+										<div class="col-12">
+											<span>This is a statement in which
+												you are informed
+												of the established safe diving
+												practices for
+												skin and scuba diving. These
+												practices have been compiled for
+												your review and
+												acknowledgement and are intended
+												to increase
+												your comfort and
+												safety in diving. Your signature
+												on this
+												statement is required as proof
+												that you are
+												aware of these safe diving
+												practices. Read and
+												discuss the statement prior to
+												signing it. If
+												you are a minor, this form must
+												also be signed
+												by a parent or
+												guardian.</span>
+										</div>
+									</div>
+
+
+									<div class="row">
+
+										<div class="col-12">
+											<span>I,<t
+													t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question)[8:9]"
+													t-as="question">
+													<span
+														style="height:10px;width:600px;display:inline-block">
+														<t
+															t-call="survey.question_container" />
+													</span>
+												</t>
+												, understand that as a diver I
+												should:</span>
+										</div>
+									</div>
+
+
+									<div class="row">
+										<div class="col-12">
+											<span>1. Maintain good mental and
+												physical fitness
+												for diving. Avoid being under
+												the influence of
+												alcohol or dangerous drugs
+												when diving. Keep proficient in
+												diving skills,
+												striving to increase them
+												through continuing
+												education and reviewing
+												them in controlled conditions
+												after a period of
+												diving inactivity, and refer to
+												my course
+												materials to stay current and
+												refresh myself on important
+												information.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>2. Be familiar with my dive
+												sites. If not,
+												obtain a formal diving
+												orientation from a
+												knowledgeable, local source. If
+												diving
+												conditions are worse than those
+												in which I am
+												experienced, postpone diving or
+												select an
+												alternate site with better
+												conditions. Engage only in
+												diving activities
+												consistent with my training and
+												experience. Do
+												not engage in cave or
+												technical diving unless
+												specifically trained to
+												do so.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>3. Use complete,
+												well-maintained, reliable
+												equipment with which I am
+												familiar; and inspect
+												it for correct fit and function
+												prior to each dive. Have a
+												buoyancy control
+												device, low-pressure buoyancy
+												control inflation
+												system, submersible
+												pressure gauge and alternate air
+												source and dive
+												planning/monitoring device (dive
+												computer,
+												RDP/dive tables—whichever you
+												are trained to
+												use) when scuba diving. Deny use
+												of my equipment
+												to uncertified divers.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>4. Listen carefully to dive
+												briefings and
+												directions and respect the
+												advice of those
+												supervising my diving
+												activities. Recognize that
+												additional training is
+												recommended for
+												participation in specialty
+												diving activities, in
+												other geographic
+												areas and after periods of
+												inactivity that
+												exceed six months.</span>
+
+										</div>
+									</div>
+
+
+									<div class="row">
+										<div class="col-12">
+											<span>5. Adhere to the buddy system
+												throughout every
+												dive. Plan dives – including
+												communications,
+												procedures for reuniting
+												in case of separation and
+												emergency procedures –
+												with my buddy.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>6. Be proficient in dive
+												planning (dive
+												computer or dive table use).
+												Make all dives no
+												decompression dives and allow
+												a margin of safety. Have a means
+												to monitor
+												depth and time underwater. Limit
+												maximum depth
+												to my level of
+												training and experience. Ascend
+												at a rate of not
+												more than 18 metres/60 feet per
+												minute. Be a
+												SAFE diver – Slowly
+												Ascend From Every dive. Make a
+												safety stop as an
+												added precaution, usually at 5
+												metres/15 feet
+												for three minutes
+												or longer.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>7. Maintain proper buoyancy.
+												Adjust weighting
+												at the surface for neutral
+												buoyancy with no air
+												in my buoyancy control
+												device. Maintain neutral
+												buoyancy while
+												underwater. Be buoyant for
+												surface swimming and
+												resting. Have weights
+												clear for easy removal, and
+												establish buoyancy
+												when in distress while diving.
+												Carry at least
+												one surface signaling
+												device (such as signal tube,
+												whistle, mirror).</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>8. Breathe properly for
+												diving. Never
+												breath-hold or skip-breathe when
+												breathing
+												compressed air, and avoid
+												excessive
+												hyperventilation when
+												breath-hold diving. Avoid
+												overexertion while in and
+												underwater and dive
+												within my limitations.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>9. Use a boat, float or other
+												surface support
+												station, whenever feasible.</span>
+
+										</div>
+									</div>
+
+									<div class="row">
+										<div class="col-12">
+											<span>10. Know and obey local dive
+												laws and
+												regulations, including fish and
+												game and dive
+												flag laws.</span>
+
+										</div>
+									</div>
+
+
+									<div class="row">
+										<div class="col-12"
+											style="font-weight:bold;">
+											<span>I understand the importance
+												and purposes of
+												these established practices. I
+												recognize they
+												are for my own
+												safety and well-being, and that
+												failure to
+												adhere to them can place me in
+												jeopardy when
+												diving.</span>
+
+										</div>
+									</div>
+
+
+									<div class="row">
+										<div class="col-8">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[4:5]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+										<div class="col-4">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[5:6]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-8">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[6:7]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+										<div class="col-4">
+											<t
+												t-foreach="survey.question_ids.filtered(lambda x:x.sheet_3_question_with_title)[7:8]"
+												t-as="question">
+												<span
+													style="height:10px;">
+													<t
+														t-call="survey.question_container" />
+												</span>
+											</t>
+										</div>
+									</div>
+									<div class="row">
+
+										<t
+											t-foreach="survey.question_ids.filtered(lambda x:x.question_type == 'upload_file')"
+											t-as="question">
+											<t
+												t-call="survey_upload_file.multi_upload_answer" />
+												
+										</t>
+									</div>
+
+
+									<t t-set="question" t-value="False" />
+								</fieldset>
+							</div>
+
+
+							<div class="pt-5 mt32 print-box">
+								<t t-if="survey.description">
+									<div t-field='survey.description'
+										class="oe_no_empty text-break" />
+								</t>
+								<div class="d-flex gap-2">
+									<t t-if="review"
+										t-call="survey.survey_button_retake" />
+									<p>
+										<a role="button" title="Print Results"
+											class="btn btn-secondary btn-lg d-print-none o_survey_user_results_print">
+											<i class="fa fa-print" />
+										</a>
+									</p>
+								</div>
+							</div>
+
+
+						</div>
+					</div>
+				</t>
+			</t>
+		</template>
+
+
+	</data>
+</odoo>
