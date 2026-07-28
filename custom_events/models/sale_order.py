@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import models, api
+from odoo import models, api, _
 import logging
 
 _logger = logging.getLogger(__name__)
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -22,23 +23,38 @@ class SaleOrder(models.Model):
             order._auto_create_event_attendees()
 
         return res
+
     def _auto_create_event_attendees(self):
         for order in self:
             event_lines = order.order_line.filtered(
                 lambda l: l.product_id.service_tracking == 'event' and l.event_id
             )
 
-            for line in event_lines:
-                existing = self.env['event.registration'].search_count([
-                    ('sale_order_line_id', '=', line.id)
-                ])
+            registrations = self.env['event.registration'].read_group(
+                [('sale_order_line_id', 'in', event_lines.ids)],
+                ['sale_order_line_id'],
+                ['sale_order_line_id']
+            )
 
+            existing_map = {
+                r['sale_order_line_id'][0]: r['sale_order_line_id_count']
+                for r in registrations
+            }
+
+            for line in event_lines:
+                existing = existing_map.get(line.id, 0)
                 qty_needed = int(line.product_uom_qty) - existing
                 if qty_needed > 0:
                     self._create_attendees_for_line(line, qty_needed)
 
     def _create_attendees_for_line(self, line, qty):
         vals_list = []
+        # Get selected attribute values
+        attribute_names = line.product_id.product_template_attribute_value_ids.mapped(
+            'product_attribute_value_id.name'
+        )
+        is_adult = 'Adult' in attribute_names
+        is_child = 'Child' in attribute_names
 
         for i in range(qty):
             vals_list.append({
@@ -50,6 +66,9 @@ class SaleOrder(models.Model):
                 'phone': line.order_id.partner_id.phone if i == 0 else False,
                 'sale_order_id': line.order_id.id,
                 'sale_order_line_id': line.id,
+                'adult': 1 if is_adult else 0,
+                'child': 1 if is_child else 0,
+
             })
 
         if vals_list:
@@ -85,44 +104,38 @@ class SaleOrderLine(models.Model):
         return res
 
 
-
 class EventRegistration(models.Model):
     _inherit = 'event.registration'
 
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        for reg in records:
-            reg._auto_fill_questions()
+        records._auto_fill_questions()
         return records
 
     def _auto_fill_questions(self):
-        self.ensure_one()
-        if not self.event_id:
-            return
+        Answer = self.env['event.registration.answer']
 
-        questions = self.env['event.question'].search([
-            ('event_id', '=', self.event_id.id)
-        ])
+        questions_cache = {}
+        vals = []
 
-        answered = self.registration_answer_ids.mapped('question_id')
-        questions = questions - answered
+        for reg in self:
 
-        vals_list = []
-        for q in questions:
-            vals = {
-                'registration_id': self.id,
-                'question_id': q.id,
-            }
-            if q.answer_ids:
-                vals['value_answer_id'] = q.answer_ids[0].id
-            else:
-                vals['value_text_box'] = '-'
-            vals_list.append(vals)
+            event = reg.event_id
 
-        if vals_list:
-            self.env['event.registration.answer'].create(vals_list)
+            if event.id not in questions_cache:
+                questions_cache[event.id] = event.question_ids
 
+            for question in questions_cache[event.id]:
+                vals.append({
+                    'registration_id': reg.id,
+                    'question_id': question.id,
+                    'value_answer_id': question.answer_ids[:1].id if question.answer_ids else False,
+                    'value_text_box': '-' if not question.answer_ids else False,
+                })
+
+        if vals:
+            Answer.create(vals)
 
     def action_cancel(self):
         """
