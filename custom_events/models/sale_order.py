@@ -10,32 +10,30 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         orders_to_confirm = self.filtered(lambda so: so.state in ['draft', 'sent'])
-
         res = super(SaleOrder, orders_to_confirm).action_confirm()
 
         if isinstance(res, dict) and res.get('res_model') == 'registration.editor':
-            for order in orders_to_confirm:
-                order._auto_create_event_attendees()
-
+            orders_to_confirm._auto_create_event_attendees()
             return True
 
-        for order in orders_to_confirm:
-            order._auto_create_event_attendees()
-
+        orders_to_confirm._auto_create_event_attendees()
         return res
 
     def _auto_create_event_attendees(self):
+        all_regs = self.env['event.registration']
+
         for order in self:
             event_lines = order.order_line.filtered(
                 lambda l: l.product_id.service_tracking == 'event' and l.event_id
             )
+            if not event_lines:
+                continue
 
             registrations = self.env['event.registration'].read_group(
                 [('sale_order_line_id', 'in', event_lines.ids)],
                 ['sale_order_line_id'],
                 ['sale_order_line_id']
             )
-
             existing_map = {
                 r['sale_order_line_id'][0]: r['sale_order_line_id_count']
                 for r in registrations
@@ -43,41 +41,54 @@ class SaleOrder(models.Model):
 
             for line in event_lines:
                 existing = existing_map.get(line.id, 0)
+                print('existing', existing)
                 qty_needed = int(line.product_uom_qty) - existing
+                print('qty_needed', qty_needed)
                 if qty_needed > 0:
-                    self._create_attendees_for_line(line, qty_needed)
+                    all_regs |= self._prepare_attendees_for_line(line, qty_needed)
+                else:
+                    attribute_names = line.product_id.product_template_attribute_value_ids.mapped(
+                        'product_attribute_value_id.name'
+                    )
+                    is_adult = any(n.strip().lower() == 'adult' for n in attribute_names)
+                    is_child = any(n.strip().lower() == 'child' for n in attribute_names)
 
-    def _create_attendees_for_line(self, line, qty):
-        vals_list = []
-        # Get selected attribute values
+                    self.env['event.registration'].search([
+                        ('sale_order_line_id', '=', line.id)
+                    ]).write({
+                        'adult': 1 if is_adult else 0,
+                        'child': 1 if is_child else 0,
+                    })
+
+
+        # create وconfirm مرة واحدة لكل الـregistrations المجمّعة من كل الأسطر
+        if all_regs:
+            all_regs.action_confirm()
+
+
+    def _prepare_attendees_for_line(self, line, qty):
+        print('qty', qty)
         attribute_names = line.product_id.product_template_attribute_value_ids.mapped(
             'product_attribute_value_id.name'
         )
-        is_adult = 'Adult' in attribute_names
-        is_child = 'Child' in attribute_names
+        is_adult = any(n in ('Adult', 'adult') for n in attribute_names)
+        is_child = any(n in ('Child', 'child') for n in attribute_names)
 
-        for i in range(qty):
-            vals_list.append({
-                'event_id': line.event_id.id,
-                'event_ticket_id': line.event_ticket_id.id if line.event_ticket_id else False,
-                'partner_id': line.order_id.partner_id.id,
-                'name': line.order_id.partner_id.name if i == 0 else f"{line.order_id.partner_id.name} +{i}",
-                'email': line.order_id.partner_id.email if i == 0 else False,
-                'phone': line.order_id.partner_id.phone if i == 0 else False,
-                'sale_order_id': line.order_id.id,
-                'sale_order_line_id': line.id,
-                'adult': 1 if is_adult else 0,
-                'child': 1 if is_child else 0,
+        vals_list = [{
+            'event_id': line.event_id.id,
+            'event_ticket_id': line.event_ticket_id.id if line.event_ticket_id else False,
+            'partner_id': line.order_id.partner_id.id,
+            'name': line.order_id.partner_id.name if i == 0 else f"{line.order_id.partner_id.name} +{i}",
+            'email': line.order_id.partner_id.email if i == 0 else False,
+            'phone': line.order_id.partner_id.phone if i == 0 else False,
+            'sale_order_id': line.order_id.id,
+            'sale_order_line_id': line.id,
+            'adult': 1 if is_adult else 0,
+            'child': 1 if is_child else 0,
+        } for i in range(qty)]
+        print('vals_list', len(vals_list))
 
-            })
-
-        if vals_list:
-            regs = self.env['event.registration'].create(vals_list)
-            regs.action_confirm()
-            return regs
-
-        return self.env['event.registration']
-
+        return self.env['event.registration'].create(vals_list) if vals_list else self.env['event.registration']
 
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
@@ -93,15 +104,15 @@ class SaleOrderLine(models.Model):
             mark_as_paid=mark_as_paid
         )
 
-    def write(self, vals):
-        res = super().write(vals)
-
-        if 'product_uom_qty' in vals:
-            for line in self:
-                if line.product_id.service_tracking == 'event' and line.event_id:
-                    line.order_id._auto_create_event_attendees()
-
-        return res
+    # def write(self, vals):
+    #     res = super().write(vals)
+    #
+    #     if 'product_uom_qty' in vals:
+    #         for line in self:
+    #             if line.product_id.service_tracking == 'event' and line.event_id:
+    #                 line.order_id._auto_create_event_attendees()
+    #
+    #     return res
 
 
 class EventRegistration(models.Model):
