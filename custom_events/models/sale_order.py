@@ -12,9 +12,9 @@ class SaleOrder(models.Model):
         orders_to_confirm = self.filtered(lambda so: so.state in ['draft', 'sent'])
         res = super(SaleOrder, orders_to_confirm).action_confirm()
 
-        if isinstance(res, dict) and res.get('res_model') == 'registration.editor':
-            orders_to_confirm._auto_create_event_attendees()
-            return True
+        # if isinstance(res, dict) and res.get('res_model') == 'registration.editor':
+        #     orders_to_confirm._auto_create_event_attendees()
+        #     return True
 
         orders_to_confirm._auto_create_event_attendees()
         return res
