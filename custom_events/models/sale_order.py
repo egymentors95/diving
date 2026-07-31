@@ -62,8 +62,8 @@ class SaleOrder(models.Model):
 
 
         # create وconfirm مرة واحدة لكل الـregistrations المجمّعة من كل الأسطر
-        if all_regs:
-            all_regs.action_confirm()
+        # if all_regs:
+        #     all_regs.action_confirm()
 
 
     def _prepare_attendees_for_line(self, line, qty):
